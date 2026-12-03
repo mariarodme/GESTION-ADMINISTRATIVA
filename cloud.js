@@ -49,6 +49,17 @@
   function decode(raw) {
     return raw ? {revision: raw.revision, payload: JSON.parse(raw.payloadText), sharingEnabled: raw.sharingEnabled === true} : null;
   }
+  function seedLocalHolidays() {
+    const previousFingerprint = fingerprint(adapter.getData());
+    if (!adapter.seedHolidays?.(false)) return;
+    try {
+      const link = JSON.parse(localStorage.getItem(LINK_KEY) || "null");
+      if (link?.fingerprint === previousFingerprint) {
+        link.fingerprint = fingerprint(adapter.getData());
+        localStorage.setItem(LINK_KEY, JSON.stringify(link));
+      }
+    } catch {}
+  }
   function activate(data) {
     if (!data || !Array.isArray(data.payload?.employees) || !Array.isArray(data.payload?.entries) || !Array.isArray(data.payload?.holidays))
       throw new Error("Los datos en línea tienen un formato inválido.");
@@ -61,7 +72,7 @@
     actions();
     message(`Guardado en línea · ${sharedMode ? "enlace compartido" : user.email || "sesión iniciada"}`, "online");
     // Se agregan una sola vez tras abrir el estado remoto, sin pisar ediciones anteriores.
-    if (!sharedMode && adapter.seedUpcomingHolidays?.()) {
+    if (!sharedMode && adapter.seedHolidays?.(true)) {
       dirty = true;
       flush();
     } else remember();
@@ -79,6 +90,7 @@
         blocked = true;
         message("Los datos en línea ya no están disponibles. Descargá un respaldo antes de continuar.", "error");
       } else {
+        seedLocalHolidays();
         actions({upload: true});
         message("Aún no hay datos en línea. Desde el dispositivo donde ingresaste los registros, tocá «Subir datos de este dispositivo».");
       }
@@ -164,6 +176,7 @@
     async start(host) {
       adapter = host;
       if (!ready) {
+        seedLocalHolidays();
         actions();
         message("Firebase aún no está conectado. Los registros se guardan solo en este dispositivo.");
         return;
@@ -188,6 +201,7 @@
           remote = null; revision = 0; connected = dirty = blocked = saving = false;
           if (!account && !sharedMode) {
             dataRef = null;
+            seedLocalHolidays();
             actions();
             message("Entrá con Google para ver los registros en el teléfono y la computadora.");
             return;
@@ -199,7 +213,10 @@
             try { receive(decode(snapshot.val())); } catch (error) { report(error); }
           }, report);
         }, report);
-      } catch (error) { report(error); }
+      } catch (error) {
+        if (!sharedMode) seedLocalHolidays();
+        report(error);
+      }
     },
     changed() {
       if (connected) { dirty = true; flush(); }
