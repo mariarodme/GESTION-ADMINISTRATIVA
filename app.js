@@ -350,7 +350,7 @@ $("#closeReviewDialog").addEventListener("click", (event) => {
 });
 function historyDescription(entity, value) {
   if (!value) return "";
-  if (entity === "colaborador") return `${value.name} · ${value.company}${value.startDate ? " · Ingreso: " + displayDate(value.startDate) : ""}${value.endDate ? " · Salida: " + displayDate(value.endDate) : ""}${value.exitReason ? " · " + value.exitReason : ""}${value.archivedAt ? " · Archivado" : ""}${value.adminNote ? " · Notas: " + value.adminNote : ""}`;
+  if (entity === "colaborador") return `${value.name} · ${value.company}${value.startDate ? " · Ingreso: " + displayDate(value.startDate) : ""}${value.endDate ? " · Salida: " + displayDate(value.endDate) : ""}${value.exitReason ? " · " + value.exitReason : ""}${value.archivedAt ? " · Archivado" : ""}${value.adminNote ? " · Notas: " + value.adminNote : ""}${(value.vacationPeriods || []).map((period) => ` · Vacaciones ${vacationDates(period)}: ${period.days} asignados, ${vacationUsed(period)} disfrutados${period.taken.map((entry) => ` (${vacationDates(entry)}, ${entry.days} días)`).join("")}`).join("")}`;
   if (entity === "feriado") return `${displayDate(value.date)} · ${value.name}`;
   return `${displayDate(value.date)} · ${value.type === "feriado" ? "Feriado" : "Ordinario"} · ${TRACKING[value.trackingState] || TRACKING.no_aplica}${value.paidAt ? " · Pagado: " + displayDate(value.paidAt) : ""}${value.compensatoryDate ? " · Libre disfrutado: " + displayDate(value.compensatoryDate) : ""}${value.note ? " · " + value.note : ""}`;
 }
@@ -596,9 +596,136 @@ function renderEmployeeCard(person) {
     <div class="person-actions"><button type="button" class="secondary" data-profile="${escapeHtml(person.id)}" aria-label="Ver ficha de ${escapeHtml(person.name)}">Ver ficha</button>${archived ? "" : `<button type="button" class="person-add" data-new-for-employee="${escapeHtml(person.id)}" aria-label="Registrar día para ${escapeHtml(person.name)}">+ Registrar día</button>`}<button type="button" class="link" data-edit-employee="${escapeHtml(person.id)}" aria-label="Editar a ${escapeHtml(person.name)}">Editar</button><button type="button" class="link${archived ? "" : " danger"}" data-remove-employee="${escapeHtml(person.id)}" aria-label="${archived ? "Reactivar" : "Registrar salida"} a ${escapeHtml(person.name)}">${archived ? "Reactivar" : "Registrar salida"}</button></div>
   </article>`;
 }
+
+const vacationPanel = document.createElement("section");
+vacationPanel.className = "panel person-general-note";
+$("#personGeneralNote").after(vacationPanel);
+
+const vacationDialog = document.createElement("dialog");
+vacationDialog.setAttribute("aria-labelledby", "vacationDialogTitle");
+vacationDialog.innerHTML = `
+  <form class="dialog-form">
+    <div class="dialog-head"><h2 id="vacationDialogTitle"></h2></div>
+    <div class="form-grid">
+      <label class="field">Desde <input name="from" type="date" required></label>
+      <label class="field">Hasta <input name="through" type="date" required></label>
+      <label class="field"><span id="vacationDaysLabel"></span>
+        <input name="days" type="number" min="0" max="366" step="0.5" required>
+      </label>
+    </div>
+    <p class="field" id="vacationError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" data-vacation-cancel>Cancelar</button>
+      <button type="submit" class="primary">Guardar</button>
+    </div>
+  </form>`;
+document.body.append(vacationDialog);
+const vacationForm = vacationDialog.querySelector("form");
+let vacationEdit;
+
+function vacationDates(item) {
+  return `${displayDate(item.from)} al ${displayDate(item.through)}`;
+}
+function validVacationItem(item, minimum) {
+  return item && validISODate(item.from) && validISODate(item.through) &&
+    item.from <= item.through && Number.isFinite(item.days) &&
+    item.days >= minimum && item.days <= 366 && Number.isInteger(item.days * 2);
+}
+function vacationUsed(period) {
+  return period.taken.reduce((sum, item) => sum + item.days, 0);
+}
+function renderVacations(person) {
+  vacationPanel.hidden = !person;
+  if (!person) return;
+  const periods = [...(person.vacationPeriods || [])].sort((a, b) => b.from.localeCompare(a.from));
+  vacationPanel.innerHTML = `
+    <div class="section-heading"><h3>Vacaciones</h3>
+      <button type="button" class="secondary" data-vacation-action="new-period">Agregar período</button>
+    </div>
+    ${periods.length ? periods.map((period) => `
+      <article class="profile-record" data-vacation-period="${escapeHtml(period.id)}">
+        <h4>${vacationDates(period)}</h4>
+        <p>Días asignados: <strong>${period.days}</strong> · Disfrutados: <strong>${vacationUsed(period)}</strong> · Saldo: <strong>${period.days - vacationUsed(period)}</strong></p>
+        <div class="section-actions">
+          <button type="button" class="link" data-vacation-action="edit-period">Editar período</button>
+          <button type="button" class="link" data-vacation-action="new-taken">Registrar días disfrutados</button>
+          ${period.taken.length ? "" : '<button type="button" class="link" data-vacation-action="delete-period">Eliminar período</button>'}
+        </div>
+        ${period.taken.length ? `<ul>${[...period.taken].sort((a,b) => b.from.localeCompare(a.from)).map((item) => `
+          <li data-vacation-taken="${escapeHtml(item.id)}">
+            ${vacationDates(item)} · ${item.days} día(s)
+            <button type="button" class="link" data-vacation-action="edit-taken">Editar</button>
+            <button type="button" class="link" data-vacation-action="delete-taken">Eliminar</button>
+          </li>`).join("")}</ul>` : ""}
+      </article>`).join("") : '<p class="empty">Todavía no hay períodos de vacaciones registrados.</p>'}`;
+}
+
+vacationPanel.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-vacation-action]");
+  if (!button) return;
+  const person = state.employees.find((item) => item.id === activePersonId);
+  if (!person) return;
+  const action = button.dataset.vacationAction;
+  const periods = person.vacationPeriods || [];
+  const period = periods.find((item) => item.id === button.closest("[data-vacation-period]")?.dataset.vacationPeriod);
+  const taken = period?.taken.find((item) => item.id === button.closest("[data-vacation-taken]")?.dataset.vacationTaken);
+  if (action.startsWith("delete")) {
+    if (!confirm(taken ? "¿Eliminar estos días disfrutados?" : "¿Eliminar este período de vacaciones?")) return;
+    if (taken) period.taken = period.taken.filter((item) => item.id !== taken.id);
+    else person.vacationPeriods = periods.filter((item) => item.id !== period.id);
+    save({confirmation: "Vacaciones actualizadas"});
+    return;
+  }
+  const isTaken = action.endsWith("taken");
+  const item = isTaken ? taken : period;
+  vacationEdit = {personId: person.id, periodId: period?.id, takenId: taken?.id, isTaken,
+    revision: window.jornadasCloud?.revisionToken?.()};
+  vacationForm.reset();
+  $("#vacationError").hidden = true;
+  $("#vacationDialogTitle").textContent = isTaken ? "Días de vacaciones disfrutados" : "Período de vacaciones";
+  $("#vacationDaysLabel").textContent = isTaken ? "Días a descontar" : "Días asignados";
+  vacationForm.elements.days.min = isTaken ? "0.5" : "0";
+  if (item) for (const key of ["from", "through", "days"]) vacationForm.elements[key].value = item[key];
+  vacationDialog.showModal();
+});
+vacationForm.querySelector("[data-vacation-cancel]").onclick = () => vacationDialog.close();
+vacationForm.onsubmit = (event) => {
+  event.preventDefault();
+  if (!formIsCurrent(vacationEdit.revision)) return;
+  const person = state.employees.find((item) => item.id === vacationEdit.personId);
+  if (!person) return;
+  const periods = person.vacationPeriods || [];
+  const period = periods.find((item) => item.id === vacationEdit.periodId);
+  const fields = vacationForm.elements;
+  const item = {from: fields.from.value, through: fields.through.value, days: fields.days.valueAsNumber};
+  const error = $("#vacationError");
+  function showError(message) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+  if (!validVacationItem(item, vacationEdit.isTaken ? 0.5 : 0))
+    return showError("Revisá el orden de las fechas y la cantidad de días.");
+  if (vacationEdit.isTaken) {
+    if (!period) return;
+    const otherTaken = period.taken.filter((entry) => entry.id !== vacationEdit.takenId);
+    if (item.days + vacationUsed({taken: otherTaken}) > period.days)
+      return showError("La cantidad supera el saldo disponible de este período.");
+    period.taken = [...otherTaken, {...item, id: vacationEdit.takenId || id()}];
+  } else {
+    if (periods.some((entry) => entry.id !== period?.id && entry.from <= item.through && item.from <= entry.through))
+      return showError("Estas fechas se superponen con otro período.");
+    if (period && item.days < vacationUsed(period))
+      return showError("Ya hay más días disfrutados que los días asignados que ingresaste.");
+    person.vacationPeriods = [...periods.filter((entry) => entry.id !== period?.id),
+      {...item, id: period?.id || id(), taken: period?.taken || []}];
+  }
+  if (save({confirmation: "Vacaciones actualizadas"}) !== false) vacationDialog.close();
+};
+
 function renderPersonProfile() {
   const person = state.employees.find((item) => item.id === activePersonId);
   $("#downloadPerson").disabled = $("#printPerson").disabled = !person;
+  renderVacations(person);
   $("#personGeneralNote").hidden = !person?.adminNote;
   $("#personGeneralNoteText").textContent = person?.adminNote || "";
   if (!person) {
@@ -1730,7 +1857,7 @@ $("#importBackupFile").addEventListener("change", async (event) => {
     }
     const candidate = structuredClone(state);
     const employeeMap = new Map();
-    let peopleAdded = 0, holidaysAdded = 0, holidaysUpdated = 0;
+    let peopleAdded = 0, holidaysAdded = 0, holidaysUpdated = 0, vacationPeriodsAdded = 0, vacationsAdded = 0;
     for (const incoming of imported.employees) {
       if (!incoming || typeof incoming !== "object") continue;
       const name = String(incoming.name || "").trim().slice(0, 120);
@@ -1747,6 +1874,29 @@ $("#importBackupFile").addEventListener("change", async (event) => {
         existing.adminNote = String(incoming.adminNote || "").trim().slice(0,2000);
         candidate.employees.push(existing);
         peopleAdded++;
+      }
+      if (Array.isArray(incoming.vacationPeriods)) {
+        for (const period of incoming.vacationPeriods) {
+          if (!validVacationItem(period, 0) || typeof period.id !== "string" || !period.id) continue;
+          const periods = existing.vacationPeriods || [];
+          let current = periods.find((item) => item.id === period.id ||
+            (item.from === period.from && item.through === period.through));
+          if (!current) {
+            if (periods.some((item) => item.from <= period.through && period.from <= item.through)) continue;
+            current = {id: period.id, from: period.from, through: period.through, days: period.days, taken: []};
+            existing.vacationPeriods = [...periods, current];
+            vacationPeriodsAdded++;
+          }
+          if (!Array.isArray(period.taken)) continue;
+          for (const entry of period.taken) {
+            if (!validVacationItem(entry, 0.5) || typeof entry.id !== "string" || !entry.id ||
+              current.taken.some((item) => item.id === entry.id ||
+                (item.from === entry.from && item.through === entry.through && item.days === entry.days)) ||
+              vacationUsed(current) + entry.days > current.days) continue;
+            current.taken.push({id: entry.id, from: entry.from, through: entry.through, days: entry.days});
+            vacationsAdded++;
+          }
+        }
       }
       employeeMap.set(String(incoming.id || `${company}|${name}`), existing.id);
     }
@@ -1805,7 +1955,7 @@ $("#importBackupFile").addEventListener("change", async (event) => {
       status.textContent = `No se importó nada: ${monthLabel(blockedMonth)} está cerrado.`;
       return;
     }
-    const summary = `${added} registros nuevos · ${updated} actualizados · ${peopleAdded} colaboradores nuevos · ${holidaysAdded} feriados nuevos · ${holidaysUpdated} feriados actualizados`;
+    const summary = `${added} registros nuevos · ${updated} actualizados · ${peopleAdded} colaboradores nuevos · ${holidaysAdded} feriados nuevos · ${holidaysUpdated} feriados actualizados · ${vacationPeriodsAdded} períodos de vacaciones nuevos · ${vacationsAdded} disfrutes nuevos`;
     if (!confirm(`Se combinará el respaldo con los datos actuales:\n\n${summary}${skipped ? `\n${skipped} registros inválidos u omitidos` : ""}\n\nSe intentará guardar una copia local de la versión anterior. ¿Continuar?`)) {
       status.textContent = "Importación cancelada; no se modificó ningún dato.";
       return;
