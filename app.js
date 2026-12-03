@@ -30,6 +30,15 @@ const INITIAL_HOLIDAYS_2026 = [
   ["2026-09-15", "Independencia de Costa Rica"],
   ["2026-12-25", "Navidad"],
 ];
+function seedArmyAbolitionHoliday(data) {
+  if (data.seededArmyAbolitionHoliday2026) return false;
+  const date = "2026-12-01";
+  if (!data.holidays.some((holiday) => holiday.date === date)) {
+    data.holidays.push({ id: id(), date, name: "Abolición del Ejército" });
+  }
+  data.seededArmyAbolitionHoliday2026 = true;
+  return true;
+}
 // Calendario proyectado con las fechas vigentes; los años futuros se pueden editar.
 const HOLY_WEEK_2027_2031 = {
   2027: ["03-25", "03-26"],
@@ -2076,8 +2085,10 @@ showView(location.hash.slice(1) || "inicio", false);
 document.documentElement.classList.add("js-ready");
 window.jornadasCloud?.start({
   getData: () => state,
-  seedUpcomingHolidays() {
-    if (!seedUpcomingHolidays(state)) return false;
+  seedHolidays(includeUpcoming) {
+    const addedArmyAbolitionHoliday = seedArmyAbolitionHoliday(state);
+    const addedUpcomingHolidays = includeUpcoming && seedUpcomingHolidays(state);
+    if (!addedArmyAbolitionHoliday && !addedUpcomingHolidays) return false;
     localStorage.setItem(KEY, JSON.stringify(state));
     lastBusinessSnapshot = businessSnapshot(state);
     lastSavedState = structuredClone(state);
