@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261231-9" />
+    <link rel="stylesheet" href="styles.css?v=20261231-10" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -25,14 +25,16 @@
         <nav id="sideNav" aria-label="Navegación principal">
           <a class="nav-home" href="#inicio">Inicio</a>
           <details class="nav-dropdown" id="personnelMenu"><summary>Feriados y personal</summary><div class="nav-links" role="group" aria-label="Feriados y personal">
+            <span class="nav-subheading">Trabajo diario</span>
             <a href="#resumen">Resumen y pendientes</a>
             <a href="#calendario">Calendario mensual</a>
             <a href="#registro">Registros</a>
+            <a href="#pendientes">Pendientes de todos los meses</a>
+            <span class="nav-subheading">Personal y consultas</span>
             <a href="#equipo">Colaboradores</a>
             <a href="#feriados">Feriados del año</a>
-            <a href="#pendientes">Pendientes de todos los meses</a>
-            <a href="#reportes">Reportes</a>
             <a href="#matriz">Matriz anual</a>
+            <a href="#reportes">Reportes</a>
             <a href="#historial">Historial de cambios</a>
           </div></details>
           <a href="#electricidad">Electricidad</a>
@@ -56,20 +58,25 @@
             </div>
           </div>
           <div id="areas" class="module-choices" aria-labelledby="quickActionsTitle"><h2 id="quickActionsTitle">Accesos rápidos</h2>
-            <button type="button" class="module-choice" id="homeRegister"><span class="module-symbol" aria-hidden="true">▦</span><strong>Registrar feriado</strong><span>Individual o en grupo</span></button>
-            <button type="button" class="module-choice" id="homeElectric"><span class="module-symbol" aria-hidden="true">ϟ</span><strong>Nuevo cobro</strong><span>Calcular electricidad</span></button>
-            <a href="#deducciones" class="module-choice"><span class="module-symbol" aria-hidden="true">₡</span><strong>Calcular salario</strong><span>Consultar el salario neto</span></a>
+            <button type="button" class="module-choice" id="homeRegister"><span class="module-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg></span><strong>Registrar feriado</strong><span>Individual o en grupo</span></button>
+            <button type="button" class="module-choice" id="homeElectric"><span class="module-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><strong>Nuevo cobro</strong><span>Calcular electricidad</span></button>
+            <a href="#deducciones" class="module-choice"><span class="module-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-15 5h4"/></svg></span><strong>Calcular salario</strong><span>Consultar el salario neto</span></a>
           </div></div>
-          <div class="home-overview"><div class="panel home-urgent">
-            <div class="home-urgent-head">
-              <div><h2>Feriados por atender</h2><p id="homeTaskPeriod">Del mes seleccionado</p></div>
-              <span id="homeTaskCount" class="count">0 asuntos</span>
+          <div class="home-overview">
+            <div class="dashboard-heading"><h2>Resumen de gestión</h2><label class="dashboard-period">Período <input type="month" id="homeMonth" aria-label="Mes del panel de inicio"></label></div>
+            <div class="dashboard-metrics">
+              <a href="#resumen" class="dashboard-metric" ><span class="metric-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg></span><span class="metric-label">Asuntos de feriados</span><strong id="homeTaskCount">—</strong><span class="metric-detail">Ver pendientes</span></a>
+              <a href="#electricidad" class="dashboard-metric" data-electric-metric="unpaid"><span class="metric-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h5"/></svg></span><span class="metric-label">Facturas sin pagar</span><strong id="electricTaskCount">—</strong><span class="metric-detail">Consultar electricidad</span></a>
+              <a href="#equipo" class="dashboard-metric" ><span class="metric-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m2 9v-2a6 6 0 0 0-3-5"/></svg></span><span class="metric-label">Colaboradores activos</span><strong id="homeActivePeople">—</strong><span class="metric-detail">Al día de hoy</span></a>
+              <a href="#electricidad" class="dashboard-metric" data-electric-metric="draft"><span class="metric-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><span class="metric-label">Borradores de cobro</span><strong id="homeElectricDraftCount">—</strong><span class="metric-detail">Consultar electricidad</span></a>
             </div>
-            <div class="task-list" id="homeTaskList"></div>
-            <a href="#pendientes" class="home-task-more">Pendientes de otros meses →</a>
-            <a href="#resumen" id="homeTaskMore" class="home-task-more" hidden>Ver todos los asuntos →</a>
+            <p id="electricTaskPeriod" class="dashboard-data-note" role="status">Consultando facturas…</p>
+            <div class="panel home-urgent">
+              <div class="home-urgent-head"><div><h2>Feriados por atender</h2><p id="homeTaskPeriod">Del mes seleccionado</p></div></div>
+              <div class="task-list" id="homeTaskList"></div>
+              <div class="dashboard-pending-links"><a href="#pendientes" class="home-task-more">Pendientes de otros meses →</a><a href="#resumen" id="homeTaskMore" class="home-task-more" hidden>Ver todos los asuntos →</a></div>
+            </div>
           </div>
-          <div class="panel home-urgent electric-home"><div class="home-urgent-head"><div><h2>Electricidad por atender</h2><p id="electricTaskPeriod">Consultando facturas…</p></div><span class="count" id="electricTaskCount">—</span></div><a href="#electricidad" class="home-task-more">Consultar facturas →</a></div></div>
         </section>
         <section id="electricidad" class="electricity-section">
           <div class="section-heading electricity-heading">
@@ -180,7 +187,13 @@
             <strong id="calendarTitle" class="calendar-period-status" role="status" aria-live="polite"></strong>
           </div></div>
           <div class="view-links"><a href="#feriados">Feriados del año</a><a href="#matriz">Matriz anual</a></div>
-          <div class="panel calendar-panel"><div class="calendar-grid" id="calendarGrid"></div></div>
+          <div class="panel calendar-panel"><div class="calendar-filterbar">
+              <label class="field">Empresa<select id="calendarCompany"><option value="">Todas las empresas</option></select></label>
+              <label class="field">Colaborador<select id="calendarPerson"><option value="">Todos los colaboradores</option></select></label>
+              <label class="field">Estado<select id="calendarTracking"><option value="">Todos los estados</option></select></label>
+              <button type="button" class="secondary" id="calendarClear">Limpiar filtros</button>
+              <p class="calendar-filter-note" id="calendarFilterCount" aria-live="polite"></p>
+            </div><div class="calendar-grid" id="calendarGrid"></div></div>
         </section>
         <section id="registro">
           <div class="section-heading">
@@ -642,8 +655,8 @@
     <script src="firebase-config.js?v=20260927-3"></script>
     <script src="cloud.js?v=20261203-1"></script>
     <script src="xlsx.js?v=20260928-12"></script>
-    <script src="app.js?v=20261231-9"></script>
-    <script src="unified.js?v=20261231-9"></script>
+    <script src="app.js?v=20261231-10"></script>
+    <script src="unified.js?v=20261231-10"></script>
   </body>
 </html>
 
