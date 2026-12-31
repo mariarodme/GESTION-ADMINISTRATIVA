@@ -138,22 +138,8 @@
   document.addEventListener("keydown",(event)=>{
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();$("#globalSearchOpen").click()}
   });
-  let installPrompt=null;
-  const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const android=/Android/i.test(navigator.userAgent);
-  function installationUI(){
-    const visible=!standalone()&&(Boolean(installPrompt)||ios||android);
-    $("#installCallout").hidden=!visible;$("#installAppMenu").hidden=!visible;
-  }
-  window.addEventListener("beforeinstallprompt",(event)=>{event.preventDefault();installPrompt=event;installationUI()});
-  window.addEventListener("appinstalled",()=>{installPrompt=null;installationUI()});
-  async function install(){
-    if(installPrompt){const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;installationUI();return}
-    if(ios)alert("En Safari tocá Compartir y elegí «Agregar a pantalla de inicio». Después abrí el ícono Monte Carlo.");
-    else if(android)alert("En Chrome tocá el menú ⋮ y elegí «Instalar aplicación» o «Agregar a pantalla principal».");
-  }
-  $("#installAppButton").onclick=install;$("#installAppMenu").onclick=install;installationUI();
+  // No se muestra ninguna promoción de instalación; se mantiene el caché de la aplicación.
+  window.addEventListener("beforeinstallprompt",(event)=>event.preventDefault());
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   window.renderUnifiedHomeTasks=()=>updateElectricDashboard();
   refresh();
