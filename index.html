@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261231-1" />
+    <link rel="stylesheet" href="styles.css?v=20261231-2" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -174,7 +174,14 @@
           <div class="task-panel panel"><div class="task-header"><div><h3>Por resolver</h3><p id="taskIntro">Tareas del mes seleccionado</p></div><span id="taskCount" class="count"></span></div><div id="taskList" class="task-list"></div><a class="home-task-more" href="#pendientes">Consultar pendientes de todos los meses →</a></div>
         </section>
         <section id="calendario">
-          <div class="section-heading"><div><h2>Calendario mensual</h2><p class="section-intro">Feriados del mes seleccionado. Tocá una fecha para ver colaboradores y registros.</p></div><div class="calendar-controls"><button type="button" class="secondary" id="previousMonth" aria-label="Mes anterior">‹</button><strong id="calendarTitle"></strong><button type="button" class="secondary" id="nextMonth" aria-label="Mes siguiente">›</button></div></div>
+          <div class="section-heading"><div><h2>Calendario mensual</h2><p class="section-intro">Feriados del mes seleccionado. Tocá una fecha para ver colaboradores y registros.</p></div><div class="calendar-controls calendar-period" role="group" aria-label="Elegir período del calendario">
+            <button type="button" class="secondary calendar-arrow" id="previousMonth" aria-label="Mes anterior" title="Mes anterior">‹</button>
+            <label class="calendar-picker"><span>Mes</span><select id="calendarMonth" aria-label="Mes del calendario"><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label>
+            <label class="calendar-picker calendar-year-picker"><span>Año</span><select id="calendarYear" aria-label="Año del calendario"></select></label>
+            <button type="button" class="secondary calendar-arrow" id="nextMonth" aria-label="Mes siguiente" title="Mes siguiente">›</button>
+            <button type="button" class="secondary calendar-today" id="calendarToday">Mes actual</button>
+            <strong id="calendarTitle" class="calendar-period-status" role="status" aria-live="polite"></strong>
+          </div></div>
           <div class="view-links"><a href="#feriados">Feriados del año</a><a href="#matriz">Matriz anual</a></div>
           <div class="panel calendar-panel"><div class="calendar-grid" id="calendarGrid"></div></div>
         </section>
@@ -635,7 +642,7 @@
     <script src="firebase-config.js?v=20260927-3"></script>
     <script src="cloud.js?v=20261203-1"></script>
     <script src="xlsx.js?v=20260928-12"></script>
-    <script src="app.js?v=20261231-1"></script>
+    <script src="app.js?v=20261231-2"></script>
     <script src="unified.js?v=20261231-1"></script>
   </body>
 </html>
