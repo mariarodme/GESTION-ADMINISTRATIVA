@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261231-5" />
+    <link rel="stylesheet" href="styles.css?v=20261231-6" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -25,7 +25,7 @@
         <details class="menu-disclosure" id="menuDisclosure"><summary id="menuToggle" aria-label="Abrir menú" aria-controls="sideNav">☰</summary></details>
         <nav id="sideNav" aria-label="Navegación principal">
           <a class="nav-home" href="#inicio">Inicio</a>
-          <div class="nav-group" role="group" aria-labelledby="navPersonnel"><span class="nav-group-label" id="navPersonnel">Feriados y personal</span>
+          <details class="nav-dropdown" id="personnelMenu"><summary>Feriados y personal</summary><div class="nav-links" role="group" aria-label="Feriados y personal">
             <a href="#resumen">Resumen y pendientes</a>
             <a href="#calendario">Calendario mensual</a>
             <a href="#registro">Registros</a>
@@ -35,9 +35,9 @@
             <a href="#reportes">Reportes</a>
             <a href="#matriz">Matriz anual</a>
             <a href="#historial">Historial de cambios</a>
-          </div>
-          <div class="nav-group" role="group" aria-labelledby="navUtilities"><span class="nav-group-label" id="navUtilities">Consumos y cobros</span><a href="#electricidad">Electricidad</a></div>
-          <div class="nav-group" role="group" aria-labelledby="navPayroll"><span class="nav-group-label" id="navPayroll">Planilla</span><a href="#deducciones">Deducciones salariales</a></div>
+          </div></details>
+          <a href="#electricidad">Electricidad</a>
+          <a href="#deducciones" title="Deducciones salariales">Planilla</a>
           <a href="#configuracion" class="nav-settings">⚙ Configuración</a>
           <button type="button" id="installAppMenu" class="menu-install" hidden>Instalar en el celular</button>
         </nav>
@@ -45,7 +45,7 @@
       <main>
         <noscript><p class="script-notice">Este visor no ejecuta las funciones de la página. Para registrar o editar datos, abrila en Safari o desde GitHub Pages.</p></noscript>
         <section id="inicio" class="home-start">
-          <div class="home-hero">
+          <div class="home-intro"><div class="home-hero">
             <div class="hero-photo-slider" aria-hidden="true">
               <img src="images/monte-carlo-piscina-octubre.jpg" alt="" class="hero-photo hero-october" fetchpriority="high" />
               <img src="monte_carlo_pool_hero.jpg" alt="" class="hero-photo hero-first" />
@@ -57,13 +57,13 @@
               <p>Monte Carlo y Jacó Beach Onsite</p>
             </div>
           </div>
-          <div id="areas" class="module-choices" aria-label="Accesos rápidos">
+          <div id="areas" class="module-choices" aria-labelledby="quickActionsTitle"><h2 id="quickActionsTitle">Accesos rápidos</h2>
             <button type="button" class="module-choice" id="homeRegister"><span class="module-symbol" aria-hidden="true">▦</span><strong>Registrar feriado</strong><span>Individual o en grupo</span></button>
             <button type="button" class="module-choice" id="homeElectric"><span class="module-symbol" aria-hidden="true">ϟ</span><strong>Nuevo cobro</strong><span>Calcular electricidad</span></button>
             <a href="#deducciones" class="module-choice"><span class="module-symbol" aria-hidden="true">₡</span><strong>Calcular salario</strong><span>Consultar el salario neto</span></a>
-          </div>
+          </div></div>
           <div class="pwa-callout" id="installCallout" hidden><span aria-hidden="true">▣</span><p><strong>Monte Carlo en tu celular</strong><small>Entrá a Feriados, Electricidad y Deducciones desde un ícono.</small></p><button type="button" id="installAppButton">Instalar</button></div>
-          <div class="panel home-urgent">
+          <div class="home-overview"><div class="panel home-urgent">
             <div class="home-urgent-head">
               <div><h2>Feriados por atender</h2><p id="homeTaskPeriod">Del mes seleccionado</p></div>
               <span id="homeTaskCount" class="count">0 asuntos</span>
@@ -72,7 +72,7 @@
             <a href="#pendientes" class="home-task-more">Pendientes de otros meses →</a>
             <a href="#resumen" id="homeTaskMore" class="home-task-more" hidden>Ver todos los asuntos →</a>
           </div>
-          <div class="panel home-urgent electric-home"><div class="home-urgent-head"><div><h2>Electricidad por atender</h2><p id="electricTaskPeriod">Consultando facturas…</p></div><span class="count" id="electricTaskCount">—</span></div><a href="#electricidad" class="home-task-more">Consultar facturas →</a></div>
+          <div class="panel home-urgent electric-home"><div class="home-urgent-head"><div><h2>Electricidad por atender</h2><p id="electricTaskPeriod">Consultando facturas…</p></div><span class="count" id="electricTaskCount">—</span></div><a href="#electricidad" class="home-task-more">Consultar facturas →</a></div></div>
         </section>
         <section id="electricidad" class="electricity-section">
           <div class="section-heading electricity-heading">
@@ -642,7 +642,7 @@
     <script src="firebase-config.js?v=20260927-3"></script>
     <script src="cloud.js?v=20261203-1"></script>
     <script src="xlsx.js?v=20260928-12"></script>
-    <script src="app.js?v=20261231-5"></script>
+    <script src="app.js?v=20261231-6"></script>
     <script src="unified.js?v=20261231-3"></script>
   </body>
 </html>

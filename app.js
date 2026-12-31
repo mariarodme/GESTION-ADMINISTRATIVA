@@ -1752,6 +1752,17 @@ for (const [button, offset] of [["#previousMonth", -1], ["#nextMonth", 1]])
     const date = new Date(Date.UTC(year, month - 1 + offset, 1));
     selectCalendarPeriod(date.toISOString().slice(0, 7));
   };
+const personnelMenu = $("#personnelMenu");
+document.addEventListener("click", (event) => {
+  if (personnelMenu?.open && !event.target.closest("#personnelMenu")) personnelMenu.open = false;
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && personnelMenu?.open) {
+    personnelMenu.open = false;
+    personnelMenu.querySelector("summary").focus();
+    event.stopImmediatePropagation();
+  }
+});
 $("#menuDisclosure").addEventListener("toggle", () =>
   $("#menuToggle").setAttribute("aria-label", $("#menuDisclosure").open ? "Cerrar menú" : "Abrir menú"),
 );
@@ -1776,6 +1787,7 @@ function showView(view, scroll = true) {
     else item.removeAttribute("aria-current");
   });
   $("#menuDisclosure").open = false;
+  if (personnelMenu) personnelMenu.open = false;
   $("#menuToggle").setAttribute("aria-label", "Abrir menú");
   if (scroll) window.scrollTo({top: 0, behavior: "auto"});
 }
@@ -1838,7 +1850,7 @@ function applyAppearance(preferences) {
 function saveAppearance() {
   const preferences = {
     fontRelease: 1,
-    themeRelease: 1,
+    themeRelease: 2,
     font: $("#fontChoice").value,
     size: $("#textSize").value,
     theme: $("#themeChoice").value,
@@ -2026,11 +2038,11 @@ try {
       (!savedAppearance.titlePx || savedAppearance.titlePx===42) &&
       (!savedAppearance.subtitlePx || savedAppearance.subtitlePx===24) &&
       (!savedAppearance.bodyPx || savedAppearance.bodyPx===16);
-    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"profesional",fontRelease:1,theme:"marino",themeRelease:1};
+    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"profesional",fontRelease:1,theme:"marino",themeRelease:2};
     applyAppearance(updatedAppearance);
     try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
-  }else if(savedAppearance && !savedAppearance.themeRelease){
-    const updatedAppearance={...savedAppearance,theme:"marino",themeRelease:1};
+  }else if(savedAppearance && savedAppearance.themeRelease!==2){
+    const updatedAppearance={...savedAppearance,theme:"marino",themeRelease:2};
     applyAppearance(updatedAppearance);
     try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
   }else applyAppearance(savedAppearance || defaultAppearance);
