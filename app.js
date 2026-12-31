@@ -938,6 +938,13 @@ function renderHolidays() {
     </article>`;
   }).join("") : '<p class="empty holiday-empty">No hay feriados registrados para este año. Agregá el primero con el botón de arriba.</p>';
 }
+function isCompensation(entry){
+  return entry.trackingState==="libre_disfrutado" && validISODate(entry.compensatoryDate);
+}
+function compensationOrigin(entry){
+  const holiday=state.holidays.find(h=>h.date===entry.date);
+  return (holiday?.name ? holiday.name+" · " : entry.type==="feriado"?"Feriado del ":"Día trabajado del ")+displayDate(entry.date);
+}
 function calendarPreviewEntries(month){
   const companySelect=$("#calendarCompany"), personSelect=$("#calendarPerson"), trackingSelect=$("#calendarTracking");
   const company=companySelect.value;
@@ -948,21 +955,25 @@ function calendarPreviewEntries(month){
   const personOptions='<option value="">Todos los colaboradores</option>'+people.map(person=>`<option value="${escapeHtml(person.id)}">${escapeHtml(person.name)}${isArchived(person)?" (archivado)":""}</option>`).join("");
   if(personSelect.dataset.options!==personOptions){personSelect.innerHTML=personOptions;personSelect.dataset.options=personOptions;if(people.some(p=>p.id===previousPerson))personSelect.value=previousPerson;}
   if(!trackingSelect.dataset.ready){trackingSelect.innerHTML='<option value="">Todos los estados</option>'+Object.entries(TRACKING).map(([key,name])=>`<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`).join("");trackingSelect.dataset.ready="1";}
-  const entries=state.entries.filter(entry=>entry.date.startsWith(month)&&(!companySelect.value||employee(entry)?.company===companySelect.value)&&(!personSelect.value||entry.employeeId===personSelect.value)&&(!trackingSelect.value||(entry.trackingState||"no_aplica")===trackingSelect.value));
+  const matches=entry=>(!companySelect.value||employee(entry)?.company===companySelect.value)&&(!personSelect.value||entry.employeeId===personSelect.value)&&(!trackingSelect.value||(entry.trackingState||"no_aplica")===trackingSelect.value);
+  const entries=state.entries.filter(entry=>entry.date.startsWith(month)&&matches(entry));
+  // El día compensatorio es una vista del registro original, no un registro adicional.
+  const compensations=state.entries.filter(entry=>isCompensation(entry)&&entry.compensatoryDate.startsWith(month)&&matches(entry)).sort((a,b)=>a.compensatoryDate.localeCompare(b.compensatoryDate)||(employee(a)?.name||"").localeCompare(employee(b)?.name||"","es"));
   const active=Boolean(companySelect.value||personSelect.value||trackingSelect.value);
   $("#calendarClear").disabled=!active;
-  $("#calendarFilterCount").textContent=active?`${entries.length} registro${entries.length===1?"":"s"} visible${entries.length===1?"":"s"} · Al abrir una fecha se muestran todos los colaboradores.`:`${entries.length} registro${entries.length===1?"":"s"} del mes · Los filtros cambian la vista previa del calendario.`;
-  return entries;
+  $("#calendarFilterCount").textContent=entries.length+" registro"+(entries.length===1?"":"s")+" del período · "+compensations.length+" día"+(compensations.length===1?" libre compensatorio":"s libres compensatorios")+(active?" · Al abrir la fecha se muestran todos los colaboradores.":" · Los días libres se muestran en su fecha de disfrute.");
+  return {entries,compensations};
 }
 function renderCalendar() {
   const month = $("#month").value;
   if (!/^\d{4}-\d{2}$/.test(month)) return;
-  const preview=calendarPreviewEntries(month);
+  const {entries:preview,compensations}=calendarPreviewEntries(month);
   const [year, number] = month.split("-").map(Number);
   const calendarYears = [...new Set([
     ...Array.from({length:81}, (_,i)=>2020+i),
     ...state.holidays.map(h=>Number(h.date.slice(0,4))),
     ...state.entries.map(e=>Number(e.date.slice(0,4))),
+    ...state.entries.filter(isCompensation).map(e=>Number(e.compensatoryDate.slice(0,4))),
     year
   ])].filter(y=>Number.isInteger(y)&&y>=1000&&y<=9999).sort((x,y)=>x-y);
   const yearSelect=$("#calendarYear"), yearSignature=calendarYears.join(",");
@@ -987,11 +998,14 @@ function renderCalendar() {
     const entryList = visibleEntries.length
       ? `<div class="day-entries">${visibleEntries.map((entry) => {
           const person = employee(entry);
-          const label = `${person?.name || "Colaborador eliminado"} · ${TRACKING[entry.trackingState] || TRACKING.no_aplica}`;
-          return `<span class="day-entry tracking-${escapeHtml(entry.trackingState || "no_aplica")}" title="${escapeHtml(label)}"><span class="tracking-dot" aria-hidden="true"></span><span class="day-entry-text">${escapeHtml(label)}</span></span>`;
+          const label = `${person?.name || "Colaborador eliminado"} · ${isCompensation(entry) ? "Día libre: "+displayDate(entry.compensatoryDate) : TRACKING[entry.trackingState] || TRACKING.no_aplica}`;
+          return `<span class="day-entry tracking-${escapeHtml(entry.trackingState || "no_aplica")}" title="${escapeHtml(label)}"><span class="tracking-dot" aria-hidden="true"></span><span class="day-entry-copy"><span class="day-entry-text">${escapeHtml(isCompensation(entry)?(person?.name||"Colaborador eliminado"):label)}</span>${isCompensation(entry)?`<span class="day-origin-note">Libre: ${escapeHtml(displayDate(entry.compensatoryDate))}</span>`:""}</span></span>`;
         }).join("")}${entries.length > visibleEntries.length ? `<span class="day-more">+${entries.length - visibleEntries.length} más</span>` : ""}</div>`
       : "";
-    cells.push(`<button type="button" class="calendar-day${holiday ? " is-holiday" : ""}" data-calendar-date="${date}" aria-label="${day} de ${escapeHtml($("#calendarTitle").textContent)}: ${entries.length} registros${holiday ? `, ${escapeHtml(holiday)}` : ""}"><span class="day-number">${day}</span>${holiday ? `<small class="day-holiday">${escapeHtml(holiday)}</small>` : ""}${entryList}${entries.length ? `<span class="day-count">${entries.length} registro${entries.length === 1 ? "" : "s"}</span>` : ""}</button>`);
+    const dayCompensations=compensations.filter(entry=>entry.compensatoryDate===date);
+    const visibleCompensations=dayCompensations.slice(0,3);
+    const compensationList=dayCompensations.length ? `<div class="day-compensations"><span class="day-compensation-heading"><span aria-hidden="true">✓</span> ${dayCompensations.length===1?"Día libre disfrutado":dayCompensations.length+" días libres disfrutados"}</span>${visibleCompensations.map(entry=>`<span class="day-compensation-item" title="${escapeHtml((employee(entry)?.name||"Colaborador eliminado")+" · "+compensationOrigin(entry))}"><strong>${escapeHtml(employee(entry)?.name||"Colaborador eliminado")}</strong><small>Por ${escapeHtml(compensationOrigin(entry))}</small></span>`).join("")}${dayCompensations.length>visibleCompensations.length?`<span class="day-compensation-more">+${dayCompensations.length-visibleCompensations.length} más</span>`:""}<span class="day-compensation-mobile">${dayCompensations.length} libre${dayCompensations.length!==1?"s":""}</span></div>`:"";
+    cells.push(`<button type="button" class="calendar-day${dayCompensations.length?" has-compensation":""}${holiday ? " is-holiday" : ""}" data-calendar-date="${date}" aria-label="${day} de ${escapeHtml($("#calendarTitle").textContent)}: ${entries.length} registros${holiday ? `, ${escapeHtml(holiday)}` : ""}${dayCompensations.length ? `, ${dayCompensations.length} día(s) libre(s) disfrutado(s)` : ""}"><span class="day-number">${day}</span>${holiday ? `<small class="day-holiday">${escapeHtml(holiday)}</small>` : ""}${entryList}${compensationList}${entries.length ? `<span class="day-count">${entries.length} registro${entries.length === 1 ? "" : "s"}</span>` : ""}</button>`);
   }
   $("#calendarGrid").innerHTML = cells.join("");
 }
@@ -999,6 +1013,10 @@ function renderCalendarDayList() {
   const dialog = $("#calendarDayDialog");
   const date = dialog.dataset.date;
   const filter = dialog.dataset.filter || "todos";
+  const compensationEntries=state.entries.filter(entry=>isCompensation(entry)&&entry.compensatoryDate===date).sort((a,b)=>(employee(a)?.name||"").localeCompare(employee(b)?.name||"","es")||a.date.localeCompare(b.date));
+  const compensationPanel=$("#calendarDayCompensations");
+  compensationPanel.hidden=!compensationEntries.length;
+  $("#calendarDayCompensationList").innerHTML=compensationEntries.map(entry=>`<div class="calendar-compensation-row"><div><strong>${escapeHtml(employee(entry)?.name||"Colaborador eliminado")}</strong><small>${escapeHtml(employee(entry)?.company||"—")}</small><span class="calendar-compensation-origin">Compensa: ${escapeHtml(compensationOrigin(entry))}</span></div><div class="calendar-compensation-actions"><button type="button" class="secondary" data-comp-origin="${escapeHtml(entry.date)}">Ver fecha original</button>${isClosed(entry.date)?"":`<button type="button" class="secondary" data-day-edit="${escapeHtml(entry.id)}">Editar registro</button>`}</div></div>`).join("");
   const entries = state.entries.filter((entry) => entry.date === date)
     .sort((a, b) => (employee(a)?.company || "").localeCompare(employee(b)?.company || "", "es") ||
       (employee(a)?.name || "").localeCompare(employee(b)?.name || "", "es"));
@@ -1014,6 +1032,9 @@ function renderCalendarDayList() {
   };
   const labels = {todos:"Todos", trabajaron:"Trabajaron", no_laboro:"No laboró",
     pago_pendiente:"Pago pendiente", libre_pendiente:"Libre pendiente", sin_registro:"Sin registro"};
+  const hasDirectRecords=entries.length>0 || state.holidays.some(h=>h.date===date) || !compensationEntries.length;
+  $("#calendarDaySummary").hidden=!hasDirectRecords;
+  $("#calendarDayEntries").hidden=!hasDirectRecords;
   $("#calendarDaySummary").innerHTML = Object.entries(labels).map(([key, label]) =>
     `<button type="button" class="day-summary-chip${filter === key ? " active" : ""}" data-day-filter="${key}" aria-pressed="${filter === key}"><span>${escapeHtml(label)}</span><strong>${counts[key]}</strong></button>`).join("");
   const visible = entries.filter((entry) => filter === "todos" ||
@@ -1031,6 +1052,12 @@ function renderCalendarDayList() {
         <button type="button" class="secondary calendar-detail-edit" data-day-edit="${escapeHtml(entry.id)}"${isClosed(entry.date) ? ' disabled title="Período cerrado"' : ""} aria-label="Editar registro de ${escapeHtml(employee(entry)?.name || "colaborador")}">Editar</button>
       </div>`).join("") : '<p class="calendar-detail-empty">No hay registros en esta categoría.</p>');
 }
+$("#calendarDayCompensations").addEventListener("click",event=>{
+  const button=event.target.closest("[data-comp-origin]");
+  if(!button)return;
+  $("#calendarDayDialog").close();
+  openCalendarDay(button.dataset.compOrigin);
+});
 $("#calendarDaySummary").addEventListener("click", (event) => {
   const button = event.target.closest("[data-day-filter]");
   if (!button) return;
@@ -1050,7 +1077,8 @@ function openCalendarDay(date) {
   $("#calendarDayBulk").hidden = !holiday || isClosed(date);
   $("#calendarDayAdd").hidden = isClosed(date);
   const total = state.entries.filter((entry) => entry.date === date).length;
-  $("#calendarDayCount").textContent = `${total} colaborador${total === 1 ? "" : "es"} registrado${total === 1 ? "" : "s"}${isClosed(date) ? " · Período cerrado" : ""}`;
+  const compensations=state.entries.filter(entry=>isCompensation(entry)&&entry.compensatoryDate===date).length;
+  $("#calendarDayCount").textContent = `${total} registro${total===1?"":"s"} directo${total===1?"":"s"}${compensations?` · ${compensations} día${compensations===1?" libre compensatorio":"s libres compensatorios"}`:""}${isClosed(date)?" · Período cerrado":""}`;
   renderCalendarDayList();
   dialog.showModal();
 }
@@ -1693,7 +1721,7 @@ document.addEventListener("click", (e) => {
   if (dayEdit) {
     const record = state.entries.find((x) => x.id === dayEdit.dataset.dayEdit);
     if (record) {
-      returnToCalendarDate = record.date;
+      returnToCalendarDate = $("#calendarDayDialog").dataset.date || record.date;
       $("#calendarDayDialog").close();
       openEntry(record);
     }
