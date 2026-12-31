@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261231-15" />
+    <link rel="stylesheet" href="styles.css?v=20261231-16" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -188,7 +188,7 @@
           <div class="task-panel panel"><div class="task-header"><div><h3>Por resolver</h3><p id="taskIntro">Tareas del mes seleccionado</p></div><span id="taskCount" class="count"></span></div><div id="taskList" class="task-list"></div><a class="home-task-more" href="#pendientes">Consultar pendientes de todos los meses →</a></div>
         </section>
         <section id="calendario">
-          <div class="section-heading"><div><h2>Calendario mensual</h2><p class="section-intro">Feriados del mes seleccionado. Tocá una fecha para ver colaboradores y registros.</p></div><div class="calendar-controls calendar-period" role="group" aria-label="Elegir período del calendario">
+          <div class="section-heading"><div><h2>Calendario mensual</h2><p class="section-intro">Feriados y días libres compensatorios del mes. Tocá una fecha para ver el detalle.</p></div><div class="calendar-controls calendar-period" role="group" aria-label="Elegir período del calendario">
             <button type="button" class="secondary calendar-arrow" id="previousMonth" aria-label="Mes anterior" title="Mes anterior">‹</button>
             <label class="calendar-picker"><span>Mes</span><select id="calendarMonth" aria-label="Mes del calendario"><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label>
             <label class="calendar-picker calendar-year-picker"><span>Año</span><select id="calendarYear" aria-label="Año del calendario"></select></label>
@@ -203,7 +203,7 @@
               <label class="field">Estado<select id="calendarTracking"><option value="">Todos los estados</option></select></label>
               <button type="button" class="secondary" id="calendarClear">Limpiar filtros</button>
               <p class="calendar-filter-note" id="calendarFilterCount" aria-live="polite"></p>
-            </div><div class="calendar-grid" id="calendarGrid"></div></div>
+            </div><div class="calendar-legend" aria-label="Leyenda del calendario"><span><i class="legend-holiday"></i>Feriado</span><span><i class="legend-compensation"></i>Día libre compensatorio disfrutado</span></div><div class="calendar-grid" id="calendarGrid"></div></div>
         </section>
         <section id="registro">
           <div class="section-heading">
@@ -577,7 +577,7 @@
         <button type="button" class="close" id="calendarDayClose" aria-label="Cerrar detalle del día">×</button>
       </div>
       <p id="calendarDayCount" class="calendar-detail-count"></p>
-      <div id="calendarDaySummary" class="calendar-day-summary" role="group" aria-label="Filtrar registros del feriado"></div>
+      <section id="calendarDayCompensations" class="calendar-compensation-panel" hidden aria-labelledby="calendarCompensationHeading"><h3 id="calendarCompensationHeading"><span aria-hidden="true">✓</span> Días libres disfrutados</h3><div id="calendarDayCompensationList"></div><p>Vinculados al registro original; no cuentan como nuevos registros en esta fecha.</p></section><div id="calendarDaySummary" class="calendar-day-summary" role="group" aria-label="Filtrar registros del feriado"></div>
       <div id="calendarDayEntries" class="calendar-detail-list"></div>
       <div class="dialog-actions"><button type="button" class="secondary" id="calendarDayBulk" hidden>Registrar varios</button><button type="button" class="primary" id="calendarDayAdd">+ Agregar registro en esta fecha</button></div>
     </dialog>
@@ -665,8 +665,8 @@
     <script src="firebase-config.js?v=20260927-3"></script>
     <script src="cloud.js?v=20261203-1"></script>
     <script src="xlsx.js?v=20260928-12"></script>
-    <script src="app.js?v=20261231-15"></script>
-    <script src="unified.js?v=20261231-15"></script>
+    <script src="app.js?v=20261231-16"></script>
+    <script src="unified.js?v=20261231-16"></script>
   </body>
 </html>
 
