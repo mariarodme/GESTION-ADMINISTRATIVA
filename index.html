@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261231-7" />
+    <link rel="stylesheet" href="styles.css?v=20261231-8" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -20,7 +20,6 @@
           <span class="roof-logo" aria-hidden="true"><svg viewBox="0 0 132 36" width="112" height="30" fill="none"><path d="M2 35V18L24 2L45 18V35M45 18L66 2L88 18V35M88 18L109 2L130 18V35" stroke="currentColor" stroke-width="1.35"/></svg></span>
           <strong>MONTE CARLO</strong><small>GESTIÓN ADMINISTRATIVA · ONSITE</small>
         </div>
-        <a class="cloud-indicator" href="#configuracion" id="cloudIndicator" title="Estado del guardado de Feriados">Datos guardados en este dispositivo</a>
         <button type="button" class="global-search-trigger" id="globalSearchOpen" aria-label="Buscar en Feriados y Electricidad"><span aria-hidden="true">⌕</span><span>Buscar</span></button>
         <details class="menu-disclosure" id="menuDisclosure"><summary id="menuToggle" aria-label="Abrir menú" aria-controls="sideNav">☰</summary></details>
         <nav id="sideNav" aria-label="Navegación principal">
@@ -415,6 +414,9 @@
           </div>
         </section>
       </main>
+      <footer class="sync-footer" aria-label="Estado de guardado">
+        <a class="cloud-indicator" href="#configuracion" id="cloudIndicator" title="Estado del guardado de Feriados">Datos guardados en este dispositivo</a>
+      </footer>
     </div>
     <dialog id="registerChoice" aria-labelledby="registerChoiceTitle"><div class="dialog-head"><h2 id="registerChoiceTitle">Registrar día</h2><button type="button" class="close" id="closeRegisterChoice" aria-label="Cerrar">×</button></div><div class="register-choice"><button type="button" class="secondary" id="registerSingle"><strong>Un colaborador</strong><small>Registrar o consultar una fecha</small></button><button type="button" class="secondary" id="registerBulk"><strong>Varios colaboradores</strong><small>Completar un feriado en grupo</small></button></div></dialog>
     <dialog id="recordUpdateDialog" aria-labelledby="recordUpdateTitle">

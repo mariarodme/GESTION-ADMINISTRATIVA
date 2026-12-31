@@ -1202,3 +1202,20 @@ body[data-theme] .sidebar #sideNav > a,.sidebar #sideNav .nav-dropdown>summary{f
 }
 /* No mostrar llamadas de instalación incluso si queda una versión previa en caché. */
 .menu-install,.pwa-callout{display:none!important}
+
+/* Estado de guardado fuera de la cabecera, en un pie discreto y accesible. */
+@media screen{
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.shell>main{flex:1;min-width:0}
+.sync-footer{display:flex;justify-content:flex-end;align-items:center;padding:12px clamp(18px,5.5vw,90px) 15px;color:#566a75;min-height:40px}
+.sync-footer .cloud-indicator{display:inline-block;max-width:100%;margin:0;padding:3px 0;border:0;border-radius:0;line-height:1.4;font-size:11px;font-weight:400;color:inherit;text-align:right;white-space:normal}
+.sync-footer .cloud-indicator::before{content:"Feriados · ";font-weight:600}
+.sync-footer .cloud-indicator[data-status="online"]{color:#226b50}
+.sync-footer .cloud-indicator[data-status="error"]{color:#a64232;font-weight:600}
+.sync-footer .cloud-indicator:hover,.sync-footer .cloud-indicator:focus-visible{text-decoration:underline;text-underline-offset:3px}
+body[data-theme="marino"][data-view="inicio"] .sync-footer{background:var(--mc-navy);color:#c1d5df}
+body[data-theme="marino"][data-view="inicio"] .sync-footer .cloud-indicator[data-status="online"]{color:#a7e4d4}
+body[data-theme="marino"][data-view="inicio"] .sync-footer .cloud-indicator[data-status="error"]{color:#ffc5b7}
+@media(max-width:620px){.sync-footer{padding:10px 15px 12px}}
+}
+@media print{.sync-footer{display:none!important}}
