@@ -124,15 +124,103 @@ html.embed .section-label{letter-spacing:.07em}
   function updateElectricDashboard(){
     const month=$("#month").value;
     const count=$("#electricTaskCount"), draftCount=$("#homeElectricDraftCount"), period=$("#electricTaskPeriod");
-    if(!electricityReady){period.hidden=false;period.textContent="Los indicadores de electricidad aparecerán cuando esté disponible su historial.";count.textContent="—";draftCount.textContent="—";return;}
+    if(!electricityReady){renderAdminControl();period.hidden=false;period.textContent="Los indicadores de electricidad aparecerán cuando esté disponible su historial.";count.textContent="—";draftCount.textContent="—";return;}
     const relevant=bills.filter(r=>billMonth(r)===month);
     const drafts=relevant.filter(r=>r.workflow==="draft").length;
     const unpaid=relevant.filter(r=>r.workflow!=="draft"&&r.status!=="paid").length;
     count.textContent=String(unpaid);
     draftCount.textContent=String(drafts);
     period.hidden=true;
-
+    renderAdminControl();
   }
+
+  const adminDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Costa_Rica",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return parts.year+"-"+parts.month+"-"+parts.day;};
+  function syncAdminPeriod(month){
+    const [year,number]=month.split("-");
+    const years=[...new Set([...Array.from({length:81},(_,i)=>2020+i),...state.entries.map(r=>Number(r.date.slice(0,4))),...state.holidays.map(r=>Number(r.date.slice(0,4))),Number(year)])].filter(y=>Number.isInteger(y)&&y>=1000&&y<=9999).sort((a,b)=>a-b);
+    for(const prefix of ["home","admin"]){
+      const y=$("#"+prefix+"YearSelect"),m=$("#"+prefix+"MonthSelect");
+      const signature=years.join(",");
+      if(y.dataset.years!==signature){y.replaceChildren(...years.map(value=>new Option(String(value),String(value))));y.dataset.years=signature;}
+      y.value=year;m.value=number;
+    }
+  }
+  function billCounts(month){
+    const relevant=bills.filter(r=>billMonth(r)===month);
+    return {unpaid:relevant.filter(r=>r.workflow!=="draft"&&r.status!=="paid").length,drafts:relevant.filter(r=>r.workflow==="draft").length};
+  }
+  function itemRow(title,detail,status,action,label){
+    const row=document.createElement("div");row.className="admin-check-row";
+    const mark=document.createElement("span");mark.className="admin-status "+status;
+    mark.textContent=status==="ok"?"✓":status==="warn"?"!":"–";
+    mark.setAttribute("aria-label",status==="ok"?"Sin pendientes":status==="warn"?"Requiere revisión":"Sin verificar");
+    const copy=document.createElement("div"),name=document.createElement("strong"),note=document.createElement("small");
+    name.textContent=title;note.textContent=detail;copy.append(name,note);row.append(mark,copy);
+    if(action){const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent=label||"Revisar";button.addEventListener("click",action);row.append(button);}
+    return row;
+  }
+  function renderAdminControl(){
+    const month=$("#month").value;
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return;
+    syncAdminPeriod(month);
+    const {pending,missing}=closeReview(month), counts=billCounts(month);
+    const closed=!!state.closedMonths?.[month];
+    const today=adminDate(), horizon=new Date(today+"T12:00:00Z");horizon.setUTCDate(horizon.getUTCDate()+30);
+    const future=state.holidays.filter(h=>h.date>=today&&h.date<=horizon.toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date));
+    const previous=state.entries.filter(r=>r.date.slice(0,7)<month&&PENDING_STATES.includes(r.trackingState)).length;
+    const olderBills=bills.filter(r=>billMonth(r)&&billMonth(r)<month&&r.workflow!=="draft"&&r.status!=="paid").length;
+    const checks=[
+      ["Estados y compensaciones",pending.length+" registros pendientes",pending.length?"warn":"ok",()=>route("resumen"),"Feriados"],
+      ["Registros de feriados",missing+" colaboradores sin registro (incluye fechas futuras del mes)",missing?"warn":"ok",()=>route("calendario"),"Calendario"],
+      ["Facturas de electricidad",electricityReady?counts.unpaid+" facturas sin pagar":"Historial no disponible",!electricityReady?"unknown":counts.unpaid?"warn":"ok",()=>document.querySelector('[data-electric-metric="unpaid"]').click(),"Electricidad"],
+      ["Borradores de cobro",electricityReady?counts.drafts+" borradores por terminar":"Historial no disponible",!electricityReady?"unknown":counts.drafts?"warn":"ok",()=>document.querySelector('[data-electric-metric="draft"]').click(),"Electricidad"]
+    ];
+    $("#adminChecks").replaceChildren(...checks.map(r=>itemRow(...r)));
+    $("#adminProgress").textContent=checks.filter(r=>r[2]==="ok").length+" de "+checks.length+" sin pendientes";
+    $("#adminCloseTitle").textContent=monthLabel(month)+" · "+(closed?"Cerrado":"Abierto");
+    $("#adminCloseDetail").textContent=closed?"Podés consultar el período o reabrirlo si necesitás corregirlo.":pending.length||missing?"Hay asuntos de feriados que requieren revisión antes de cerrar.":"No hay pendientes ni feriados sin registro en este período.";
+    $("#adminCloseAction").textContent=closed?"Reabrir feriados":"Revisar cierre";
+    const alerts=[];
+    if(pending.length)alerts.push(["Compensaciones o estados pendientes",pending.length+" registros del período seleccionado","warn",()=>route("resumen"),"Ver"]);
+    if(missing)alerts.push(["Feriados sin completar",missing+" registros faltantes, incluidas fechas futuras","warn",()=>route("calendario"),"Ver"]);
+    if(previous)alerts.push(["Pendientes de meses anteriores",previous+" registros de personal","warn",()=>route("pendientes"),"Ver"]);
+    if(electricityReady&&counts.unpaid)alerts.push(["Facturas sin pagar",counts.unpaid+" en el período seleccionado","warn",()=>document.querySelector('[data-electric-metric="unpaid"]').click(),"Ver"]);
+    if(electricityReady&&olderBills)alerts.push(["Cobros de meses anteriores",olderBills+" facturas sin pagar; revisar su historial","warn",()=>route("electricidad"),"Ver"]);
+    if(electricityReady&&counts.drafts)alerts.push(["Borradores de cobro",counts.drafts+" por terminar","warn",()=>document.querySelector('[data-electric-metric="draft"]').click(),"Ver"]);
+    if(!electricityReady)alerts.push(["Electricidad sin verificar","El historial aún no está disponible.","unknown",()=>route("electricidad"),"Consultar"]);
+    for(const holiday of future)alerts.push([holiday.name,displayDate(holiday.date)+" · Próximos 30 días","unknown",()=>openCalendarDay(holiday.date),"Ver fecha"]);
+    $("#adminAlerts").replaceChildren(...(alerts.length?alerts.map(r=>itemRow(...r)):[itemRow("Sin avisos","No hay asuntos adicionales en este momento.","ok")]));
+    $("#adminAlertsCount").textContent=alerts.length+" aviso"+(alerts.length===1?"":"s");
+    const attention=alerts.filter(r=>r[2]==="warn").length;
+    $("#adminNavCount").textContent=String(attention);$("#adminNavCount").hidden=attention===0;
+    const [y,m]=month.split("-").map(Number);
+    const rows=[-2,-1,0].map(offset=>{
+      const p=new Date(Date.UTC(y,m-1+offset,1)).toISOString().slice(0,7),b=billCounts(p),entries=state.entries.filter(r=>r.date.startsWith(p));
+      const tr=document.createElement("tr");
+      for(const value of [monthLabel(p),entries.length,entries.filter(r=>PENDING_STATES.includes(r.trackingState)).length,electricityReady?b.unpaid:"—",electricityReady?b.drafts:"—"]){const cell=document.createElement("td");cell.textContent=String(value);tr.append(cell);}
+      if(p===month)tr.className="admin-current-row";
+      return tr;
+    });$("#adminComparison").replaceChildren(...rows);
+    const copies=recentBackups();
+    $("#adminBackupSummary").textContent=copies.length?"Copias locales disponibles: "+copies.length+" · Última: "+(Number.isNaN(Date.parse(copies[0].at))?"Fecha no disponible":new Intl.DateTimeFormat("es-CR",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Costa_Rica"}).format(new Date(copies[0].at))):"No hay copias automáticas en este navegador.";
+  }
+  for(const prefix of ["home","admin"]){
+    for(const field of ["MonthSelect","YearSelect"])$("#"+prefix+field).addEventListener("change",()=>selectCalendarPeriod($("#"+prefix+"YearSelect").value+"-"+$("#"+prefix+"MonthSelect").value));
+  }
+  $("#adminCloseAction").onclick=()=>$("#periodLockAction").click();
+  $("#adminReports").addEventListener("click",()=>{
+    const [year,month]=$("#month").value.split("-");
+    reportKind="mensual";renderReports();$("#reportYear").value=year;$("#reportMonth").value=month;renderReports();rememberFilters();
+  });
+  $("#adminBackup").onclick=()=>$("#configBackup").click();
+  $("#adminLocalCopy").onclick=()=>{
+    const before=recentBackups()[0]?.id;
+    keepBackup(state,"Copia manual desde Control mensual");
+    const saved=recentBackups()[0]?.id;
+    $("#adminBackupFeedback").textContent=saved&&saved!==before?"Copia local guardada en este navegador.":"No se pudo guardar la copia local. Descargá el respaldo directamente.";
+    renderAdminControl();
+  };
+
   $("#month").addEventListener("change",updateElectricDashboard);
   $("#controlMonth").addEventListener("change",updateElectricDashboard);
   document.addEventListener("click",e=>{if(e.target.closest("#previousMonth,#nextMonth,#applyPreset,#clearFilters,[data-quick-filter]"))setTimeout(updateElectricDashboard,0)});
@@ -171,9 +259,10 @@ html.embed .section-label{letter-spacing:.07em}
       detail:(r.workflow==="draft"?"Borrador":r.status==="paid"?"Pagado":r.status==="sent"?"Enviado":"Pendiente")+" · "+(r.checkOut||r.checkIn||"")+" · $"+Number(r.totalUSD||0).toFixed(2),
       words:[r.clientName,r.unitNumber,r.checkIn,r.checkOut,r.status,r.workflow].join(" "),
       open:()=>openBill(r.id,billMonth(r))}));
+    const sections=Array.from(document.querySelectorAll("#sideNav a")).map(a=>({title:a.textContent.trim().replace(/\d+$/,"").trim(),detail:"Ir a la sección",words:a.textContent+" "+({control:"notificaciones avisos cierre mensual respaldos",configuracion:"firebase seguridad acceso copias",electricidad:"cobros facturas unidades pagos",deducciones:"salario planilla deducciones",reportes:"excel pdf informes"}[a.hash.slice(1)]||""),open:()=>route(a.hash.slice(1))}));
     let total=0;
-    for(const [label,items] of [["Colaboradores",people],["Días y feriados",days],["Electricidad",electricity]]){
-      const matches=items.filter((r)=>norm(r.words).includes(query)).slice(0,12);
+    for(const [label,items] of [["Secciones",sections],["Colaboradores",people],["Días y feriados",days],["Electricidad",electricity]]){
+      const matches=items.filter((r)=>query.split(/\s+/).every(term=>norm(r.words).includes(term))).slice(0,12);
       if(!matches.length)continue;
       const group=document.createElement("p");group.className="global-search-group";group.textContent=label;results.append(group);
       for(const record of matches){
