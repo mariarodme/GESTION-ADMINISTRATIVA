@@ -1007,3 +1007,62 @@ body[data-font="profesional"] .brand strong{font-family:'Playfair Display',Georg
 .sidebar #sideNav .nav-group > a{padding-left:18px}
 .sidebar #sideNav .nav-group > a.active{box-shadow:inset 3px 0 #607e65}
 @media screen and (max-width:800px){.sidebar #sideNav .nav-group{margin-top:8px}}
+
+/* Tema Azul marino — identidad propia de Monte Carlo, pensada para gestión diaria.
+   Se conserva el menú de trabajo, las fotografías propias y todos los estados funcionales. */
+@media screen {
+body[data-theme="marino"]{--mc-navy:#102d42;--mc-deep:#173b50;--mc-ink:#102b3e;--mc-muted:#536a79;--mc-aqua:#c5f1ef;--mc-bg:#eef4f7;--mc-line:#cedde4;background:var(--mc-bg);color:var(--mc-ink)}
+body[data-theme="marino"] .sidebar,body[data-theme="marino"] #menuPanel,body[data-theme="marino"] .sidebar #sideNav{background:#fff;border-color:var(--mc-line)}
+body[data-theme="marino"] .brand{color:var(--mc-navy)}
+body[data-theme="marino"] .brand small{color:var(--mc-muted)}
+body[data-theme="marino"] .sidebar #sideNav .nav-group-label{background:var(--mc-navy);color:white;font-size:11.5px;font-weight:700;letter-spacing:.04em}
+body[data-theme="marino"] .sidebar #sideNav a{color:var(--mc-ink)}
+body[data-theme="marino"] .sidebar #sideNav a:hover,body[data-theme="marino"] .sidebar #sideNav a.active{background:var(--mc-aqua);color:var(--mc-navy)}
+body[data-theme="marino"] .sidebar #sideNav .nav-group > a.active{box-shadow:inset 3px 0 #24748b}
+body[data-theme="marino"] .sidebar .global-search-trigger,body[data-theme="marino"] .sidebar .cloud-indicator{background:#f5fafc;border-color:var(--mc-line);color:var(--mc-navy)}
+body[data-theme="marino"] .sidebar .global-search-trigger:hover{background:var(--mc-aqua)}
+body[data-theme="marino"] #sideNav .nav-settings{border-color:var(--mc-line)}
+body[data-theme="marino"] :is(.top h1,.section-heading h2,.home-urgent-head h2,.settings-group h3,.dialog-head h2,.team-header h3,.person-identity h4,.profile-stat strong,.module-choice strong){color:var(--mc-ink)}
+body[data-theme="marino"] :is(.section-intro,.home-urgent-head p,.task-row small,.empty,.muted,.settings-group>p,.day-count,.day-entry,.section-eyebrow,.dialog-eyebrow,.top p){color:var(--mc-muted)}
+body[data-theme="marino"] :is(.panel,.card,.person-card,.holiday-card,.history-item,.task-row,.profile-stat,.profile-record,.global-search-result,.calendar-day,.settings-preview){background:#fff;border-color:var(--mc-line);border-radius:9px}
+body[data-theme="marino"] :is(.card.accent,.settings-preview,.share-panel,.saved-filters,.team-header,thead th,.calendar-day.is-holiday){background:#e2f1f5;border-color:var(--mc-line)}
+body[data-theme="marino"] .calendar-day.is-holiday{background:#d9f3f0;border-color:#a9d5d7}
+body[data-theme="marino"] :is(.calendar-weekday,.day-holiday,.holiday time,.profile-back,.profile-record time,.link,.home-task-more,.summary-card small){color:#23536b}
+body[data-theme="marino"] :is(th,td,.filters,.team-group+.team-group,.person,.holiday,.pending-item,.settings-group+.settings-group,.utility-panel>div+div){border-color:#dce7ec}
+body[data-theme="marino"] thead th{color:#31566b}
+body[data-theme="marino"] :is(.primary,.button-link,.company-tabs button.active,.employee-status-tabs button.active){background:var(--mc-navy);color:white;border-color:var(--mc-navy);border-radius:7px}
+body[data-theme="marino"] :is(.primary,.button-link):hover{background:#23566f}
+body[data-theme="marino"] :is(.secondary,.company-tabs button,.calendar-picker select,.view-links a,.quick-filters button){background:#fff;color:var(--mc-navy);border-color:var(--mc-line);border-radius:7px}
+body[data-theme="marino"] :is(.secondary,.view-links a):hover,body[data-theme="marino"] .calendar-day:hover{background:#e7f7f7;border-color:#75adba}
+body[data-theme="marino"] :is(.field,.calendar-picker,.global-search-dialog label){color:#36566a}
+body[data-theme="marino"] :is(.field input,.field select,.field textarea,#globalSearchInput){border-color:#bccfd8}
+body[data-theme="marino"] :is(.field input,.field select,.field textarea,#globalSearchInput):focus{border-color:#28728a;box-shadow:0 0 0 3px #28728a25}
+body[data-theme="marino"] :is(a,button,select,input,textarea):focus-visible{outline:2px solid #24748b;outline-offset:2px}
+body[data-theme="marino"] :is(dialog,.global-search-dialog,.bulk-dialog .dialog-head,.calendar-detail-dialog .dialog-head){background:white;color:var(--mc-ink);border-color:var(--mc-line)}
+body[data-theme="marino"] .global-search-dialog::backdrop{background:#0b2439aa}
+body[data-theme="marino"] :is(.global-search-result:hover,.global-search-result:focus-visible){background:#e7f7f7;border-color:#75adba}
+body[data-theme="marino"] :is(.global-search-group,.advanced-filters summary,.advanced-appearance summary){color:#23536b}
+body[data-theme="marino"] .link.danger{color:#9f3d3d}
+body[data-theme="marino"] .home-start .home-hero{height:clamp(235px,25vw,320px);border-radius:12px 12px 0 0;margin-top:28px}
+body[data-theme="marino"] .home-start .hero-photo{object-position:center 52%}
+body[data-theme="marino"] .home-start .hero-shade{padding:clamp(24px,4vw,54px);background:linear-gradient(90deg,#0c263beF 0%,#102d42cb 36%,#102d4260 67%,#102d4220 100%);justify-content:center;align-items:flex-start}
+body[data-theme="marino"] .home-start .hero-kicker{display:none}
+body[data-theme="marino"] .home-start .hero-shade h1{font-size:clamp(32px,calc(var(--title-size,36px) * 1.36),62px);font-weight:500;letter-spacing:-.045em;line-height:1.08;max-width:570px;margin:0 0 16px;color:white}
+body[data-theme="marino"] .home-start .hero-shade p{color:#e3f4fa;font-size:var(--body-size,15px);max-width:390px}
+body[data-theme="marino"] .home-start .module-choices{background:var(--mc-navy);margin-top:0;padding:20px;gap:12px;border-radius:0 0 12px 12px}
+body[data-theme="marino"] .home-start .module-choice{background:#fff;border-radius:8px;min-height:104px;border:1px solid transparent;padding:16px}
+body[data-theme="marino"] .home-start .module-choice:first-child{background:var(--mc-aqua)}
+body[data-theme="marino"] .home-start .module-choice:hover{border-color:#6ad0d6;transform:translateY(-2px)}
+body[data-theme="marino"] .module-symbol{background:#e0f1f5;color:var(--mc-navy);border-radius:8px}
+body[data-theme="marino"] .module-choice:first-child .module-symbol{background:#a6e3e2}
+body[data-theme="marino"] .home-start .module-choice>span:last-child{color:#486575}
+body[data-theme="marino"] .home-urgent{background:#fff;border-color:var(--mc-line);border-radius:10px}
+body[data-theme="marino"] .home-urgent.has-urgent{border-top:3px solid #c08a4a}
+body[data-theme="marino"] .home-urgent .task-row{background:#f4f8fa;border-color:var(--mc-line)}
+body[data-theme="marino"] .home-urgent-head .count{background:var(--mc-aqua);border-color:#a5d9dc;color:var(--mc-navy)}
+body[data-theme="marino"] .salary-section{color:var(--mc-ink)}
+body[data-theme="marino"] .salary-section .section-heading h2{color:var(--mc-ink)}
+body[data-theme="marino"] .salary-section .section-intro{color:var(--mc-muted)}
+@media(max-width:800px){body[data-theme="marino"] .sidebar #sideNav{background:white}body[data-theme="marino"] .home-start .hero-shade h1{font-size:clamp(29px,6vw,45px)}}
+@media(max-width:620px){body[data-theme="marino"] .home-start .home-hero{margin-top:16px;height:210px}body[data-theme="marino"] .home-start .hero-shade{padding:22px}body[data-theme="marino"] .home-start .module-choices{padding:12px;gap:8px}body[data-theme="marino"] .home-start .module-choice{min-height:72px;padding:12px}}
+}
