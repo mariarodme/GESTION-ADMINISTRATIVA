@@ -999,3 +999,11 @@ body[data-font="profesional"] .brand strong{font-family:'Playfair Display',Georg
 @media print{body[data-font="profesional"] .clean-print-document,body[data-font="profesional"] .clean-print-document h1{font-family:Arial,sans-serif}}
 
 @media(max-width:620px){body[data-font="profesional"] .section-heading h2,body[data-font="profesional"] .settings-preview strong{font-size:min(var(--title-size,36px),max(24px,7vw))}}
+
+
+/* Navegación: encabezados de sección diferenciados de sus opciones. */
+.sidebar #sideNav .nav-group{margin-top:12px;gap:2px;min-width:0}
+.sidebar #sideNav .nav-group-label{display:block;background:#3c5543;color:#fff;font-size:11.5px;font-weight:700;line-height:1.3;text-transform:uppercase;letter-spacing:.035em;padding:9px 11px;border-radius:6px;margin:0 0 4px;overflow-wrap:anywhere}
+.sidebar #sideNav .nav-group > a{padding-left:18px}
+.sidebar #sideNav .nav-group > a.active{box-shadow:inset 3px 0 #607e65}
+@media screen and (max-width:800px){.sidebar #sideNav .nav-group{margin-top:8px}}
