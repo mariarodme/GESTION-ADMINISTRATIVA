@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500&display=swap');
 :root{font-family:'DM Sans',Arial,sans-serif;color:#282923;background:#f5f2ea}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -981,24 +981,24 @@ body[data-view="deducciones"]{background:#f5f2ea}body[data-view="deducciones"] .
 @media(max-width:620px){.calendar-period{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr) minmax(0,.65fr) 36px;gap:6px}.calendar-picker select{width:100%;padding:8px 6px;min-height:42px}.calendar-period .calendar-arrow{width:36px}.calendar-period .calendar-today{grid-column:2/4;justify-self:stretch;min-height:36px}.calendar-period .calendar-period-status{grid-column:auto}}
 
 /* Inter — tipografía compacta y legible para el trabajo administrativo. */
-body[data-font="profesional"]{--font-body:'Inter','Segoe UI',Arial,sans-serif;--font-display:var(--font-body);font-family:var(--font-body);font-feature-settings:"cv11";line-height:1.5}
-body[data-font="profesional"] :is(.hero-shade h1,.top h1,.section-heading h2,.home-cards strong,.card strong,.team-header h3,.settings-group h3,.settings-preview strong,.dialog-head h2,.report-topline h3,.report-summary strong,.person-identity h4,.holiday-date strong,.holiday-details h3,.history-day,.task-header h3,.home-urgent-head h2,.home-links-heading h2,.module-choice strong,.global-search-head h2){font-family:var(--font-body);font-weight:600;letter-spacing:-.025em;line-height:1.2}
-body[data-font="profesional"] .section-heading h2,body[data-font="profesional"] .settings-preview strong{font-size:var(--title-size,36px);font-weight:600;letter-spacing:-.035em}
-body[data-font="profesional"] .home-start .hero-shade h1{font-size:min(calc(var(--title-size,36px)*1.16),max(27px,3.85vw));font-weight:600;letter-spacing:-.035em;line-height:1.13}
-body[data-font="profesional"] .team-header h3,body[data-font="profesional"] .settings-group h3,body[data-font="profesional"] .dialog-head h2{font-size:var(--subtitle-size,22px);font-weight:600}
-body[data-font="profesional"] .home-urgent-head h2{font-size:21px;font-weight:600}
-body[data-font="profesional"] .home-start .module-choice strong{font-size:16px;font-weight:600;letter-spacing:-.01em}
-body[data-font="profesional"] .sidebar #sideNav a{font-weight:500;font-size:13px;line-height:1.35;letter-spacing:0}
-body[data-font="profesional"] .sidebar #sideNav a.active{font-weight:600}
-body[data-font="profesional"] .nav-group-label{font-weight:600;letter-spacing:.07em}
-body[data-font="profesional"] :is(table,.card strong,.count,.report-summary strong,.holiday-date strong,.person-stat strong,.calendar-controls,.day-number,input[type="number"],input[type="date"],input[type="month"]){font-variant-numeric:tabular-nums}
-body[data-font="profesional"] .calendar-picker select{font-family:var(--font-body);font-weight:500}
-body[data-font="profesional"] .person-identity h4{font-weight:600;letter-spacing:-.01em}
+body:is([data-font="profesional"],[data-font="referencia"]){--font-body:'Inter','Segoe UI',Arial,sans-serif;--font-display:var(--font-body);font-family:var(--font-body);font-feature-settings:"cv11";line-height:1.5}
+body:is([data-font="profesional"],[data-font="referencia"]) :is(.hero-shade h1,.top h1,.section-heading h2,.home-cards strong,.card strong,.team-header h3,.settings-group h3,.settings-preview strong,.dialog-head h2,.report-topline h3,.report-summary strong,.person-identity h4,.holiday-date strong,.holiday-details h3,.history-day,.task-header h3,.home-urgent-head h2,.home-links-heading h2,.module-choice strong,.global-search-head h2){font-family:var(--font-body);font-weight:600;letter-spacing:-.025em;line-height:1.2}
+body:is([data-font="profesional"],[data-font="referencia"]) .section-heading h2,body:is([data-font="profesional"],[data-font="referencia"]) .settings-preview strong{font-size:var(--title-size,36px);font-weight:600;letter-spacing:-.035em}
+body:is([data-font="profesional"],[data-font="referencia"]) .home-start .hero-shade h1{font-size:min(calc(var(--title-size,36px)*1.16),max(27px,3.85vw));font-weight:600;letter-spacing:-.035em;line-height:1.13}
+body:is([data-font="profesional"],[data-font="referencia"]) .team-header h3,body:is([data-font="profesional"],[data-font="referencia"]) .settings-group h3,body:is([data-font="profesional"],[data-font="referencia"]) .dialog-head h2{font-size:var(--subtitle-size,22px);font-weight:600}
+body:is([data-font="profesional"],[data-font="referencia"]) .home-urgent-head h2{font-size:21px;font-weight:600}
+body:is([data-font="profesional"],[data-font="referencia"]) .home-start .module-choice strong{font-size:16px;font-weight:600;letter-spacing:-.01em}
+body:is([data-font="profesional"],[data-font="referencia"]) .sidebar #sideNav a{font-weight:500;font-size:13px;line-height:1.35;letter-spacing:0}
+body:is([data-font="profesional"],[data-font="referencia"]) .sidebar #sideNav a.active{font-weight:600}
+body:is([data-font="profesional"],[data-font="referencia"]) .nav-group-label{font-weight:600;letter-spacing:.07em}
+body:is([data-font="profesional"],[data-font="referencia"]) :is(table,.card strong,.count,.report-summary strong,.holiday-date strong,.person-stat strong,.calendar-controls,.day-number,input[type="number"],input[type="date"],input[type="month"]){font-variant-numeric:tabular-nums}
+body:is([data-font="profesional"],[data-font="referencia"]) .calendar-picker select{font-family:var(--font-body);font-weight:500}
+body:is([data-font="profesional"],[data-font="referencia"]) .person-identity h4{font-weight:600;letter-spacing:-.01em}
 /* El identificador de marca de Monte Carlo conserva su tipografía clásica. */
-body[data-font="profesional"] .brand strong{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:.06em}
-@media print{body[data-font="profesional"] .clean-print-document,body[data-font="profesional"] .clean-print-document h1{font-family:Arial,sans-serif}}
+body:is([data-font="profesional"],[data-font="referencia"]) .brand strong{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:.06em}
+@media print{body:is([data-font="profesional"],[data-font="referencia"]) .clean-print-document,body:is([data-font="profesional"],[data-font="referencia"]) .clean-print-document h1{font-family:Arial,sans-serif}}
 
-@media(max-width:620px){body[data-font="profesional"] .section-heading h2,body[data-font="profesional"] .settings-preview strong{font-size:min(var(--title-size,36px),max(24px,7vw))}}
+@media(max-width:620px){body:is([data-font="profesional"],[data-font="referencia"]) .section-heading h2,body:is([data-font="profesional"],[data-font="referencia"]) .settings-preview strong{font-size:min(var(--title-size,36px),max(24px,7vw))}}
 
 
 /* Navegación: encabezados de sección diferenciados de sus opciones. */
@@ -1219,3 +1219,16 @@ body[data-theme="marino"][data-view="inicio"] .sync-footer .cloud-indicator[data
 @media(max-width:620px){.sync-footer{padding:10px 15px 12px}}
 }
 @media print{.sync-footer{display:none!important}}
+
+/* Referencia tipográfica: prioridad a Neue Haas Unica si ya está instalada;
+   Arimo (SIL OFL) como sustituto web libre y consistente. No se redistribuye la fuente comercial. */
+body[data-font="referencia"]{--font-body:'Neue Haas Unica Pro','Neue Haas Unica',Arimo,'Helvetica Neue',Arial,sans-serif;--font-display:var(--font-body);font-family:var(--font-body);font-feature-settings:normal;line-height:1.5}
+@media screen{
+body[data-font="referencia"] :is(button,input,select,textarea,table,dialog,summary){font-family:var(--font-body)}
+body[data-font="referencia"] :is(.section-heading h2,.top h1,.settings-preview strong){font-weight:400;letter-spacing:-.025em;line-height:1.12}
+body[data-font="referencia"] :is(.team-header h3,.settings-group h3,.dialog-head h2,.home-urgent-head h2,#quickActionsTitle,.module-choice strong,.person-identity h4){font-weight:700;letter-spacing:-.015em;line-height:1.2}
+body[data-font="referencia"] .home-start .hero-shade h1{font-weight:400;letter-spacing:-.025em;line-height:1.03}
+body[data-font="referencia"] .sidebar #sideNav>a,body[data-font="referencia"] .sidebar #sideNav .nav-dropdown>summary,body[data-font="referencia"] .sidebar #sideNav .nav-links a{font-family:var(--font-body);font-weight:400;letter-spacing:0}
+body[data-font="referencia"] .sidebar #sideNav a.active{font-weight:600}
+body[data-font="referencia"] .brand strong{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:.06em}
+}

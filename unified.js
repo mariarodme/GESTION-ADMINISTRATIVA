@@ -24,12 +24,19 @@
         const doc=embedded?.contentDocument;
         if(!doc?.head)continue;
         let typography=doc.getElementById("monte-carlo-embedded-typography");
-        if(document.body.dataset.font!=="profesional"){typography?.remove();continue;}
+        const selectedFont=document.body.dataset.font;
+        if(!["referencia","profesional"].includes(selectedFont)){typography?.remove();continue;}
         if(!typography){
           typography=doc.createElement("style");
           typography.id="monte-carlo-embedded-typography";
-          typography.textContent="@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'); @media screen { html,body,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,p,th,td,strong,small { font-family: Inter, 'Segoe UI', Arial, sans-serif !important; } h1,h2,h3,h4 { letter-spacing:-0.02em; } input[type=number], th, td { font-variant-numeric:tabular-nums; } }";
           doc.head.appendChild(typography);
+        }
+        if(typography.dataset.font!==selectedFont){
+          const isReference=selectedFont==="referencia";
+          const family=isReference?"'Neue Haas Unica Pro', 'Neue Haas Unica', Arimo, 'Helvetica Neue', Arial, sans-serif":"Inter, 'Segoe UI', Arial, sans-serif";
+          const webFont=isReference?"Arimo":"Inter";
+          typography.textContent="@import url('https://fonts.googleapis.com/css2?family="+webFont+":wght@400;500;600;700&display=swap'); @media screen { html,body,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,p,th,td,strong,small { font-family: "+family+" !important; } h1,h2,h3,h4 { letter-spacing:-0.02em; } input[type=number], th, td { font-variant-numeric:tabular-nums; } }";
+          typography.dataset.font=selectedFont;
         }
       }catch(_error){/* Si el navegador bloquea el acceso, se conserva el estilo independiente. */}
     }
