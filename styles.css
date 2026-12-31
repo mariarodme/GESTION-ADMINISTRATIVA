@@ -1419,3 +1419,20 @@ body[data-font="referencia"] .calendar-filterbar :is(.field,select){font-size:12
 @media(max-width:720px){.calendar-legend{font-size:10px;gap:6px 12px}.day-compensation-heading,.day-compensation-item,.day-compensation-more{display:none}.day-compensations{padding:2px 0}.day-compensation-mobile{display:block;font-size:9px;line-height:1.25}.calendar-compensation-row{align-items:flex-start;flex-direction:column}.calendar-compensation-actions{flex-wrap:wrap;justify-content:flex-start}}
 
 .day-entry-copy{min-width:0;display:grid;gap:1px;flex:1}.day-entry-copy>.day-entry-text{display:block}.day-origin-note{color:#205d42;font-size:10px;line-height:1.25;font-weight:500;white-space:normal;overflow-wrap:anywhere}.calendar-day.has-compensation .day-count{margin-top:2px}
+
+/* Ámbar de alto contraste: identifica el disfrute sin confundirlo con el feriado celeste. */
+body[data-theme] .calendar-day.has-compensation{border:2px solid #d99a1a;}
+body[data-theme] .calendar-day.has-compensation:not(.is-holiday){background:#ffedb1}
+body[data-theme] .calendar-day.has-compensation:not(.is-holiday):hover{background:#ffe18a;border-color:#b87908}
+body[data-theme] .calendar-day.has-compensation.is-holiday{box-shadow:inset 0 0 0 1px #d99a1a}
+.legend-compensation{background:#ffc940;border:1px solid #a66b00}
+.day-compensation-heading,.day-compensation-mobile{color:#704400;font-weight:700}
+.day-compensation-item{background:#ffd15a;border:1px solid #e6a822;color:#3d2800}
+.day-compensation-item strong{color:#382300;font-weight:700}
+.day-compensation-item small,.day-compensation-more{color:#604000}
+.day-origin-note{color:#795000;background:#fff0b7;padding:2px 4px;border-radius:3px;font-weight:600}
+.calendar-compensation-panel{background:#fff3cc;border:1px solid #d99a1a}
+.calendar-compensation-panel h3,.calendar-compensation-origin{color:#704400}
+.calendar-compensation-row{border-top-color:#e9cb78}
+.calendar-compensation-row small,.calendar-compensation-panel>p{color:#6c552a}
+@media(max-width:720px){.day-compensation-mobile{background:#ffd15a;color:#573400;border-radius:3px;padding:2px 3px}}
