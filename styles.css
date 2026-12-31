@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap');
+@import url('./fonts/public-sans.css');
+@import url('./fonts/ibm-plex-sans.css');
 @import url('https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500&display=swap');
 :root{font-family:'DM Sans',Arial,sans-serif;color:#282923;background:#f5f2ea}
 *{box-sizing:border-box}
