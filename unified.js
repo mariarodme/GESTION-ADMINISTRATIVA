@@ -33,9 +33,9 @@
         }
         if(typography.dataset.font!==selectedFont){
           const isReference=selectedFont==="referencia";
-          const family=isReference?"'Neue Haas Unica Pro', 'Neue Haas Unica', Arimo, 'Helvetica Neue', Arial, sans-serif":"Inter, 'Segoe UI', Arial, sans-serif";
-          const webFont=isReference?"Arimo":"Inter";
-          typography.textContent="@import url('https://fonts.googleapis.com/css2?family="+webFont+":wght@400;500;600;700&display=swap'); @media screen { html,body,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,p,th,td,strong,small { font-family: "+family+" !important; } h1,h2,h3,h4 { letter-spacing:-0.02em; } input[type=number], th, td { font-variant-numeric:tabular-nums; } }";
+          const family=isReference?"'neue-haas-unica-pro', 'Neue Haas Unica Pro', 'Neue Haas Unica', 'Public Sans', Inter, Arial, sans-serif":"Inter, 'Segoe UI', Arial, sans-serif";
+          const webFont=isReference?"IBM+Plex+Sans:wght@400;500;600&family=Public+Sans":"Inter";
+          typography.textContent="@import url('https://fonts.googleapis.com/css2?family="+webFont+":wght@400;500;600;700&display=swap'); @media screen { html,body,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,p,th,td,strong,small { font-family: "+family+" !important; } h1,h2,h3,h4 { letter-spacing:-0.025em; } input[type=number], th, td { font-variant-numeric:tabular-nums; } "+(isReference?"h1,h2{font-weight:400} h3,h4{font-weight:600} label,th,.section-label{font-family:'IBM Plex Sans',"+family+" !important;font-weight:500}":"")+" }";
           typography.dataset.font=selectedFont;
         }
       }catch(_error){/* Si el navegador bloquea el acceso, se conserva el estilo independiente. */}
