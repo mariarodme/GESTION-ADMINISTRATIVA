@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500&display=swap');
 :root{font-family:'DM Sans',Arial,sans-serif;color:#282923;background:#f5f2ea}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -979,3 +979,23 @@ body[data-view="deducciones"]{background:#f5f2ea}body[data-view="deducciones"] .
 .calendar-period .calendar-period-status{position:absolute;width:1px;min-width:0;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap;border:0}
 @media(max-width:1100px){#calendario .section-heading{flex-wrap:wrap;gap:15px}.calendar-period{justify-content:flex-start}}
 @media(max-width:620px){.calendar-period{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr) minmax(0,.65fr) 36px;gap:6px}.calendar-picker select{width:100%;padding:8px 6px;min-height:42px}.calendar-period .calendar-arrow{width:36px}.calendar-period .calendar-today{grid-column:2/4;justify-self:stretch;min-height:36px}.calendar-period .calendar-period-status{grid-column:auto}}
+
+/* Inter — tipografía compacta y legible para el trabajo administrativo. */
+body[data-font="profesional"]{--font-body:'Inter','Segoe UI',Arial,sans-serif;--font-display:var(--font-body);font-family:var(--font-body);font-feature-settings:"cv11";line-height:1.5}
+body[data-font="profesional"] :is(.hero-shade h1,.top h1,.section-heading h2,.home-cards strong,.card strong,.team-header h3,.settings-group h3,.settings-preview strong,.dialog-head h2,.report-topline h3,.report-summary strong,.person-identity h4,.holiday-date strong,.holiday-details h3,.history-day,.task-header h3,.home-urgent-head h2,.home-links-heading h2,.module-choice strong,.global-search-head h2){font-family:var(--font-body);font-weight:600;letter-spacing:-.025em;line-height:1.2}
+body[data-font="profesional"] .section-heading h2,body[data-font="profesional"] .settings-preview strong{font-size:var(--title-size,36px);font-weight:600;letter-spacing:-.035em}
+body[data-font="profesional"] .home-start .hero-shade h1{font-size:min(calc(var(--title-size,36px)*1.16),max(27px,3.85vw));font-weight:600;letter-spacing:-.035em;line-height:1.13}
+body[data-font="profesional"] .team-header h3,body[data-font="profesional"] .settings-group h3,body[data-font="profesional"] .dialog-head h2{font-size:var(--subtitle-size,22px);font-weight:600}
+body[data-font="profesional"] .home-urgent-head h2{font-size:21px;font-weight:600}
+body[data-font="profesional"] .home-start .module-choice strong{font-size:16px;font-weight:600;letter-spacing:-.01em}
+body[data-font="profesional"] .sidebar #sideNav a{font-weight:500;font-size:13px;line-height:1.35;letter-spacing:0}
+body[data-font="profesional"] .sidebar #sideNav a.active{font-weight:600}
+body[data-font="profesional"] .nav-group-label{font-weight:600;letter-spacing:.07em}
+body[data-font="profesional"] :is(table,.card strong,.count,.report-summary strong,.holiday-date strong,.person-stat strong,.calendar-controls,.day-number,input[type="number"],input[type="date"],input[type="month"]){font-variant-numeric:tabular-nums}
+body[data-font="profesional"] .calendar-picker select{font-family:var(--font-body);font-weight:500}
+body[data-font="profesional"] .person-identity h4{font-weight:600;letter-spacing:-.01em}
+/* El identificador de marca de Monte Carlo conserva su tipografía clásica. */
+body[data-font="profesional"] .brand strong{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:.06em}
+@media print{body[data-font="profesional"] .clean-print-document,body[data-font="profesional"] .clean-print-document h1{font-family:Arial,sans-serif}}
+
+@media(max-width:620px){body[data-font="profesional"] .section-heading h2,body[data-font="profesional"] .settings-preview strong{font-size:min(var(--title-size,36px),max(24px,7vw))}}
