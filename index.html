@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261231-3" />
+    <link rel="stylesheet" href="styles.css?v=20261231-4" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -25,7 +25,7 @@
         <details class="menu-disclosure" id="menuDisclosure"><summary id="menuToggle" aria-label="Abrir menú" aria-controls="sideNav">☰</summary></details>
         <nav id="sideNav" aria-label="Navegación principal">
           <a class="nav-home" href="#inicio">Inicio</a>
-          <div class="nav-group"><span class="nav-group-label">Feriados y personal</span>
+          <div class="nav-group" role="group" aria-labelledby="navPersonnel"><span class="nav-group-label" id="navPersonnel">Feriados y personal</span>
             <a href="#resumen">Resumen y pendientes</a>
             <a href="#calendario">Calendario mensual</a>
             <a href="#registro">Registros</a>
@@ -36,8 +36,8 @@
             <a href="#matriz">Matriz anual</a>
             <a href="#historial">Historial de cambios</a>
           </div>
-          <div class="nav-group"><span class="nav-group-label">Consumos y cobros</span><a href="#electricidad">Electricidad</a></div>
-          <div class="nav-group"><span class="nav-group-label">Planilla</span><a href="#deducciones">Deducciones salariales</a></div>
+          <div class="nav-group" role="group" aria-labelledby="navUtilities"><span class="nav-group-label" id="navUtilities">Consumos y cobros</span><a href="#electricidad">Electricidad</a></div>
+          <div class="nav-group" role="group" aria-labelledby="navPayroll"><span class="nav-group-label" id="navPayroll">Planilla</span><a href="#deducciones">Deducciones salariales</a></div>
           <a href="#configuracion" class="nav-settings">⚙ Configuración</a>
           <button type="button" id="installAppMenu" class="menu-install" hidden>Instalar en el celular</button>
         </nav>
