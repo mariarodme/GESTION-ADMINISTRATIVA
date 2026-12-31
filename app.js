@@ -1840,7 +1840,7 @@ window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
 const APPEARANCE_KEY = "jaco-jornadas-apariencia";
 const sizePresets = {
   pequeno: {titlePx: 32, subtitlePx: 20, bodyPx: 13},
-  normal: {titlePx: 36, subtitlePx: 22, bodyPx: 15},
+  normal: {titlePx: 38, subtitlePx: 24, bodyPx: 16},
   grande: {titlePx: 48, subtitlePx: 28, bodyPx: 18},
   "muy-grande": {titlePx: 54, subtitlePx: 32, bodyPx: 20},
 };
@@ -1871,7 +1871,7 @@ function applyAppearance(preferences) {
 }
 function saveAppearance() {
   const preferences = {
-    fontRelease: 2,
+    fontRelease: 3,
     themeRelease: 2,
     font: $("#fontChoice").value,
     size: $("#textSize").value,
@@ -2060,11 +2060,12 @@ try {
       (!savedAppearance.titlePx || savedAppearance.titlePx===42) &&
       (!savedAppearance.subtitlePx || savedAppearance.subtitlePx===24) &&
       (!savedAppearance.bodyPx || savedAppearance.bodyPx===16);
-    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"referencia",fontRelease:2,theme:"marino",themeRelease:2};
+    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"referencia",fontRelease:3,theme:"marino",themeRelease:2};
     applyAppearance(updatedAppearance);
     try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
-  }else if(savedAppearance && (savedAppearance.themeRelease!==2 || savedAppearance.fontRelease!==2)){
-    const updatedAppearance={...savedAppearance,...(savedAppearance.themeRelease!==2?{theme:"marino",themeRelease:2}:{}),...(savedAppearance.fontRelease!==2?{font:"referencia",fontRelease:2}:{})};
+  }else if(savedAppearance && (savedAppearance.themeRelease!==2 || savedAppearance.fontRelease!==3)){
+    const oldNormal=savedAppearance.fontRelease!==3 && savedAppearance.size==="normal" && savedAppearance.titlePx===36 && savedAppearance.subtitlePx===22 && savedAppearance.bodyPx===15;
+    const updatedAppearance={...savedAppearance,...(oldNormal?sizePresets.normal:{}),...(savedAppearance.themeRelease!==2?{theme:"marino",themeRelease:2}:{}),...(savedAppearance.fontRelease!==3?{font:"referencia",fontRelease:3}:{})};
     applyAppearance(updatedAppearance);
     try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
   }else applyAppearance(savedAppearance || defaultAppearance);
