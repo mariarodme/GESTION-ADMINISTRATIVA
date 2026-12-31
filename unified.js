@@ -44,6 +44,49 @@
   for(const embedded of [frame,salaryFrame])embedded?.addEventListener("load",syncEmbeddedTypography);
   new MutationObserver(syncEmbeddedTypography).observe(document.body,{attributes:true,attributeFilter:["data-font"]});
   syncEmbeddedTypography();
+  // La paleta se aplica exclusivamente a pantallas incrustadas; no modifica los proyectos ni impresiones independientes.
+  function syncEmbeddedTheme(){
+    for(const embedded of [frame,salaryFrame]){
+      try{
+        const doc=embedded?.contentDocument;
+        if(!doc?.head)continue;
+        let style=doc.getElementById("monte-carlo-embedded-palette");
+        if(document.body.dataset.theme!=="marino"){style?.remove();continue;}
+        if(style)continue;
+        style=doc.createElement("style");style.id="monte-carlo-embedded-palette";
+        style.textContent=embedded===frame?`@media screen {
+html.embedded:not([data-theme="dark"]){--ink:#102b3e;--gold:#28748a;--soft:#eef4f7;--line:#cedde4;--muted:#536a79}
+html.embedded:not([data-theme="dark"]) body{background:#f4f8fa;color:#102b3e}
+html.embedded:not([data-theme="dark"]) header{background:#fff;border-color:#cedde4}
+html.embedded:not([data-theme="dark"]) header .tab-btn{background:white;color:#173b50;border:1px solid #cedde4;border-radius:6px}
+html.embedded:not([data-theme="dark"]) header .tab-btn.active{background:#102d42;color:white;border-color:#102d42}
+html.embedded:not([data-theme="dark"]) :is(.card,.electric-overview-card,.electric-overview-panel,.overview-task,.settings-card,.history-item,.report-tools,.cloud-tools,.invoice-preview,.preview-actions,.electric-stat){background:#fff;color:#102b3e;border-color:#cedde4;border-radius:7px}
+html.embedded:not([data-theme="dark"]) :is(.electric-overview-card:hover,.overview-task:hover){background:#e7f7f7;border-color:#75adba}
+html.embedded:not([data-theme="dark"]) :is(.btn-primary,.sim-total,.staff-quick-buttons button[aria-pressed="true"]){background:#102d42;color:white;border-color:#102d42;border-radius:6px}
+html.embedded:not([data-theme="dark"]) :is(.btn-primary:hover){background:#23566f}
+html.embedded:not([data-theme="dark"]) :is(.btn-secondary,.btn-download,.staff-quick-buttons button,.language-control select,.theme-toggle){background:white;color:#102d42;border-color:#cedde4;border-radius:6px}
+html.embedded:not([data-theme="dark"]) :is(.field input,.history-tools input,.history-tools select,.payment-controls input,.payment-controls select,.electric-overview-top input){border-color:#b8cfd9;border-radius:6px}
+html.embedded:not([data-theme="dark"]) :is(.electric-stat strong,.electric-overview-card strong,.electric-panel-head h3,.card-head h3,.report-tools strong,.cloud-tools strong){color:#102b3e}
+html.embedded:not([data-theme="dark"]) :is(.electric-overview-card span:first-child,.electric-overview-card span:last-child,.electric-panel-head p,.electric-overview-panel>p,.overview-task span,.report-tools p,.cloud-tools p,.electric-stat>span,.electric-stat small,.history-tools label,.payment-controls label,.field label){color:#536a79}
+html.embedded:not([data-theme="dark"]) :is(.tariff-table th,.total-box){background:#d9f3f0;color:#102b3e;border-color:#b7d8da}
+html.embedded:not([data-theme="dark"]) .unit-chart-bar{background:#28748a}
+html.embedded:not([data-theme="dark"]) .unit-chart-track{background:#e2f1f5}
+html.embedded :is(.install-banner){display:none!important}
+}`:`@media screen{
+html.embed{--bg:#f4f8fa;--surface:#fff;--surface2:#eef4f7;--border:#cedde4;--border2:#b8cfd9;--text:#102b3e;--text2:#36566a;--text3:#536a79;--accent:#102d42;--accent2:#23566f}
+html.embed .card-section{border-radius:7px}
+html.embed :is(.btn-primary,.btn-print){background:#102d42;border-color:#102d42;color:white;border-radius:6px}
+html.embed .btn-secondary{background:#fff;border-color:#cedde4;color:#102d42;border-radius:6px}
+html.embed .result-block{background:#102d42;border-radius:7px}
+html.embed .section-label{letter-spacing:.07em}
+}`;
+        doc.head.appendChild(style);
+      }catch(_error){/* Si no está disponible la vista incrustada, conserva el diseño original. */}
+    }
+  }
+  for(const embedded of [frame,salaryFrame])embedded?.addEventListener("load",syncEmbeddedTheme);
+  new MutationObserver(syncEmbeddedTheme).observe(document.body,{attributes:true,attributeFilter:["data-theme"]});
+  syncEmbeddedTheme();
   let bills=[], pendingRoute=null, electricityReady=false;
   const $=(s)=>document.querySelector(s);
   const norm=(value)=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();
@@ -80,17 +123,23 @@
   }
   function updateElectricDashboard(){
     const month=$("#month").value;
-    const count=$("#electricTaskCount"), period=$("#electricTaskPeriod");
-    if(!electricityReady){period.textContent="Facturas aún no disponibles";count.textContent="—";return;}
+    const count=$("#electricTaskCount"), draftCount=$("#homeElectricDraftCount"), period=$("#electricTaskPeriod");
+    if(!electricityReady){period.hidden=false;period.textContent="Los indicadores de electricidad aparecerán cuando esté disponible su historial.";count.textContent="—";draftCount.textContent="—";return;}
     const relevant=bills.filter(r=>billMonth(r)===month);
     const drafts=relevant.filter(r=>r.workflow==="draft").length;
     const unpaid=relevant.filter(r=>r.workflow!=="draft"&&r.status!=="paid").length;
-    count.textContent=(drafts+unpaid)+" por atender";
-    period.textContent=monthLabel(month)+" · "+drafts+" borradores · "+unpaid+" sin pagar";
+    count.textContent=String(unpaid);
+    draftCount.textContent=String(drafts);
+    period.hidden=true;
+
   }
   $("#month").addEventListener("change",updateElectricDashboard);
   $("#controlMonth").addEventListener("change",updateElectricDashboard);
   document.addEventListener("click",e=>{if(e.target.closest("#previousMonth,#nextMonth,#applyPreset,#clearFilters,[data-quick-filter]"))setTimeout(updateElectricDashboard,0)});
+  document.querySelectorAll("[data-electric-metric]").forEach(link=>link.addEventListener("click",()=>{
+    const openOverview=()=>{try{const doc=frame?.contentDocument;const tab=doc?.getElementById("overviewTab"),input=doc?.getElementById("overviewMonth");if(!tab||!input)return false;tab.click();input.value=$("#month").value;input.dispatchEvent(new Event("change",{bubbles:true}));return true;}catch{return false;}};
+    if(!openOverview())frame?.addEventListener("load",openOverview,{once:true});
+  }));
   $("#homeElectric").onclick=()=>{
     route("electricidad");
     const open=()=>{try{const btn=frame.contentDocument?.getElementById("overviewNew");if(btn){btn.click();return true}}catch{}return false};
