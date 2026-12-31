@@ -1115,7 +1115,7 @@ function renderReports() {
   const selectedYear = yearSelect.value || String(new Date().getFullYear());
   const years = [...new Set([String(new Date().getFullYear()),
     ...state.holidays.map((x) => x.date.slice(0,4)),
-    ...state.entries.map((x) => x.date.slice(0,4))])]
+    ...state.entries.map((x) => x.date.slice(0,4)), $("#month").value.slice(0,4)])]
     .filter((x) => /^\d{4}$/.test(x)).sort((a,b) => b.localeCompare(a));
   yearSelect.innerHTML = years.map((year) => `<option value="${year}">${year}</option>`).join("");
   yearSelect.value = years.includes(selectedYear) ? selectedYear : years[0];
@@ -1798,7 +1798,7 @@ document.addEventListener("keydown", (event) => {
     $("#menuToggle").focus();
   }
 });
-const views = new Set(["inicio", "resumen", "calendario", "registro", "matriz", "pendientes", "equipo", "ficha", "feriados", "reportes", "historial", "configuracion", "deducciones", "electricidad"]);
+const views = new Set(["inicio", "resumen", "calendario", "registro", "matriz", "pendientes", "equipo", "ficha", "feriados", "reportes", "historial", "configuracion", "deducciones", "electricidad", "control"]);
 function showView(view, scroll = true) {
   const selected = views.has(view) ? view : "inicio";
   document.body.dataset.view = selected;
@@ -2287,13 +2287,16 @@ window.addEventListener("afterprint", clearPrintSheet);
 $("#teamSearch").addEventListener("input",render);
 const LAST_FILTERS_KEY = "jaco-jornadas-ultima-vista-v1";
 const rememberedFields = ["month", "search", "companyFilter", "typeFilter", "trackingFilter", "holidayFilter",
-  "matrixYear", "matrixCompany", "holidayYear", "reportMonth", "reportYear", "reportCompany", "reportCutoff"];
+  "matrixYear", "matrixCompany", "holidayYear", "reportMonth", "reportYear", "reportCompany", "reportCutoff", "calendarCompany", "calendarPerson", "calendarTracking"];
 function lastFiltersKey() { return LAST_FILTERS_KEY + "-" + (window.jornadasCloud?.storageScope?.() || "dispositivo"); }
 function rememberFilters() {
   const fields = Object.fromEntries(rememberedFields.map((key) => [key, $("#" + key).value]));
   try { localStorage.setItem(lastFiltersKey(), JSON.stringify({fields,teamFilter,teamStatus,reportKind})); } catch {}
 }
 function restoreFilters() {
+  // Las selecciones de calendario pertenecen a la cuenta o espacio actual.
+  calendarPreviewEntries($("#month").value);
+  for (const key of ["calendarCompany","calendarPerson","calendarTracking"]) $("#" + key).value = "";
   let saved;
   try { saved = JSON.parse(localStorage.getItem(lastFiltersKey()) || "null"); } catch { return; }
   if (!saved || typeof saved !== "object") return;
@@ -2301,6 +2304,7 @@ function restoreFilters() {
   renderReports();
   for (const key of rememberedFields) {
     if (key === "holidayFilter") renderHolidayFilter();
+    if (key === "calendarPerson") calendarPreviewEntries($("#month").value);
     const element = $("#" + key), value = saved.fields?.[key];
     if (typeof value !== "string" || value.length > 150) continue;
     if (key === "month" && !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) continue;
@@ -2324,7 +2328,7 @@ document.addEventListener("change", (event) => {
 });
 document.addEventListener("input", (event) => { if (event.target.id === "search") rememberFilters(); });
 document.addEventListener("click", (event) => {
-  if (event.target.closest("[data-team-filter],[data-team-status],[data-report-kind],[data-quick-filter],[data-summary-state],#clearFilters,#applyPreset,#previousMonth,#nextMonth"))
+  if (event.target.closest("[data-team-filter],[data-team-status],[data-report-kind],[data-quick-filter],[data-summary-state],#clearFilters,#applyPreset,#previousMonth,#nextMonth,#calendarClear"))
     setTimeout(rememberFilters,0);
 });
 
