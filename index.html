@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261231-10" />
+    <link rel="stylesheet" href="styles.css?v=20261231-11" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -20,7 +20,7 @@
           <span class="roof-logo" aria-hidden="true"><svg viewBox="0 0 132 36" width="112" height="30" fill="none"><path d="M2 35V18L24 2L45 18V35M45 18L66 2L88 18V35M88 18L109 2L130 18V35" stroke="currentColor" stroke-width="1.35"/></svg></span>
           <strong>MONTE CARLO</strong><small>GESTIÓN ADMINISTRATIVA · ONSITE</small>
         </div>
-        <button type="button" class="global-search-trigger" id="globalSearchOpen" aria-label="Buscar en Feriados y Electricidad"><span aria-hidden="true">⌕</span><span>Buscar</span></button>
+        <button type="button" class="global-search-trigger" id="globalSearchOpen" aria-label="Buscar en gestión administrativa"><span aria-hidden="true">⌕</span><span>Buscar</span></button>
         <details class="menu-disclosure" id="menuDisclosure"><summary id="menuToggle" aria-label="Abrir menú" aria-controls="sideNav">☰</summary></details>
         <nav id="sideNav" aria-label="Navegación principal">
           <a class="nav-home" href="#inicio">Inicio</a>
@@ -39,7 +39,7 @@
           </div></details>
           <a href="#electricidad">Electricidad</a>
           <a href="#deducciones" title="Deducciones salariales">Planilla</a>
-          <a href="#configuracion" class="nav-settings">⚙ Configuración</a>
+          <a href="#control" id="adminNav">Control <span class="admin-nav-count" id="adminNavCount" hidden></span></a><a href="#configuracion" class="nav-settings">⚙ Configuración</a>
         </nav>
       </header>
       <main>
@@ -63,7 +63,7 @@
             <a href="#deducciones" class="module-choice"><span class="module-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-15 5h4"/></svg></span><strong>Calcular salario</strong><span>Consultar el salario neto</span></a>
           </div></div>
           <div class="home-overview">
-            <div class="dashboard-heading"><h2>Resumen de gestión</h2><label class="dashboard-period">Período <input type="month" id="homeMonth" aria-label="Mes del panel de inicio"></label></div>
+            <div class="dashboard-heading"><h2>Resumen de gestión</h2><input type="month" id="homeMonth" hidden aria-hidden="true"><div class="admin-period" role="group" aria-label="Elegir período"><label>Mes<select id="homeMonthSelect" aria-label="Mes"><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label><label>Año<select id="homeYearSelect" aria-label="Año"></select></label></div></div>
             <div class="dashboard-metrics">
               <a href="#resumen" class="dashboard-metric" ><span class="metric-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg></span><span class="metric-label">Asuntos de feriados</span><strong id="homeTaskCount">—</strong><span class="metric-detail">Ver pendientes</span></a>
               <a href="#electricidad" class="dashboard-metric" data-electric-metric="unpaid"><span class="metric-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h5"/></svg></span><span class="metric-label">Facturas sin pagar</span><strong id="electricTaskCount">—</strong><span class="metric-detail">Consultar electricidad</span></a>
@@ -74,11 +74,21 @@
             <div class="panel home-urgent">
               <div class="home-urgent-head"><div><h2>Feriados por atender</h2><p id="homeTaskPeriod">Del mes seleccionado</p></div></div>
               <div class="task-list" id="homeTaskList"></div>
-              <div class="dashboard-pending-links"><a href="#pendientes" class="home-task-more">Pendientes de otros meses →</a><a href="#resumen" id="homeTaskMore" class="home-task-more" hidden>Ver todos los asuntos →</a></div>
+              <div class="dashboard-pending-links"><a href="#control" class="home-task-more">Abrir centro de control →</a><a href="#pendientes" class="home-task-more">Pendientes de otros meses →</a><a href="#resumen" id="homeTaskMore" class="home-task-more" hidden>Ver todos los asuntos →</a></div>
             </div>
           </div>
         </section>
-        <section id="electricidad" class="electricity-section">
+        <section id="control" class="admin-control">
+  <div class="section-heading"><div><h2>Control mensual</h2><p class="section-intro">Revisá feriados, cobros y respaldos antes de finalizar el período.</p></div><div class="admin-period" role="group" aria-label="Elegir período"><label>Mes<select id="adminMonthSelect" aria-label="Mes"><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label><label>Año<select id="adminYearSelect" aria-label="Año"></select></label></div></div>
+  <div class="admin-control-top panel"><div><p class="admin-label">CIERRE DE FERIADOS</p><h3 id="adminCloseTitle">Consultando…</h3><p id="adminCloseDetail"></p></div><button type="button" class="primary" id="adminCloseAction">Revisar cierre</button></div>
+  <div class="admin-control-grid">
+    <section class="panel admin-card"><div class="admin-card-heading"><h3>Lista de revisión</h3><span id="adminProgress" class="count"></span></div><div id="adminChecks" class="admin-checks" aria-live="polite"></div><p class="admin-note">El cierre bloquea únicamente los registros de feriados. Electricidad y planilla permanecen independientes.</p></section>
+    <section class="panel admin-card"><div class="admin-card-heading"><h3>Avisos</h3><span class="count" id="adminAlertsCount"></span></div><div id="adminAlerts" class="admin-alerts" aria-live="polite"></div><p class="admin-note">Los avisos se actualizan al consultar esta página. No se envían correos ni notificaciones al celular.</p></section>
+    <section class="panel admin-card admin-wide"><div class="admin-card-heading"><div><h3>Comparación de períodos</h3><p class="admin-note">Situación actual de los registros de cada mes, no una reconstrucción histórica.</p></div><a href="#reportes" id="adminReports" class="secondary">Reporte del mes</a></div><div class="table-wrap"><table class="admin-comparison"><thead><tr><th>Período</th><th>Registros</th><th>Feriados pendientes</th><th>Facturas sin pagar</th><th>Borradores de cobro</th></tr></thead><tbody id="adminComparison"></tbody></table></div></section>
+    <section class="panel admin-card admin-wide"><div class="admin-card-heading"><div><h3>Respaldo y acceso</h3><p class="admin-note" id="adminBackupSummary"></p></div><a class="secondary" href="#configuracion">Configuración</a></div><div class="admin-backup-actions"><button class="primary" type="button" id="adminBackup">Descargar respaldo de feriados</button><button class="secondary" type="button" id="adminLocalCopy">Guardar copia local ahora</button><a class="secondary" href="../CALCULADORA-ELECTRICIDAD-/" target="_blank" rel="noopener">Respaldo de electricidad ↗</a></div><p id="adminBackupFeedback" role="status" class="admin-note"></p><p class="admin-note">Conservá los respaldos en un lugar privado. Las copias locales no se sincronizan. La calculadora salarial no registra pagos ni cierres de planilla.</p></section>
+  </div>
+</section>
+<section id="electricidad" class="electricity-section">
           <div class="section-heading electricity-heading">
             <div><span class="section-eyebrow">MONTE CARLO · COBROS</span><h2>Electricidad</h2>
               <p class="section-intro">Lecturas, facturas, pagos y reportes por unidad.</p></div>
@@ -647,16 +657,16 @@
     </dialog>
     <dialog id="globalSearchDialog" class="global-search-dialog" aria-labelledby="globalSearchTitle">
       <div class="global-search-head"><div><span class="section-eyebrow">CONSULTA RÁPIDA</span><h2 id="globalSearchTitle">Buscar en toda la página</h2></div><button type="button" id="globalSearchClose" aria-label="Cerrar búsqueda">×</button></div>
-      <label for="globalSearchInput">Nombre, unidad, fecha o feriado</label>
-      <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Ej.: María, unidad 4B, 15 de septiembre" />
+      <label for="globalSearchInput">Nombre, unidad, fecha, feriado o sección</label>
+      <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Ej.: unidad 4B, feriado, cierre mensual" />
       <div id="globalSearchResults" class="global-search-results" role="status" aria-live="polite"></div>
     </dialog>
     <div id="saveToast" class="save-toast" role="status" aria-live="polite" hidden></div>
     <script src="firebase-config.js?v=20260927-3"></script>
     <script src="cloud.js?v=20261203-1"></script>
     <script src="xlsx.js?v=20260928-12"></script>
-    <script src="app.js?v=20261231-10"></script>
-    <script src="unified.js?v=20261231-10"></script>
+    <script src="app.js?v=20261231-11"></script>
+    <script src="unified.js?v=20261231-11"></script>
   </body>
 </html>
 
