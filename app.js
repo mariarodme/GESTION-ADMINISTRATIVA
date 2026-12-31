@@ -1827,14 +1827,14 @@ const fontRanges = {
   subtitle: {min: 16, max: 42, step: 2},
   body: {min: 12, max: 26, step: 1},
 };
-const defaultAppearance = {font: "profesional", size: "normal", theme: "marino", ...sizePresets.normal};
+const defaultAppearance = {font: "referencia", size: "normal", theme: "marino", ...sizePresets.normal};
 function fontSize(value, range, fallback) {
   const n = Number(value);
   return Number.isFinite(n) && n >= range.min && n <= range.max
     ? Math.round(n) : fallback;
 }
 function applyAppearance(preferences) {
-  const font = ["profesional", "clasica", "moderna", "editorial", "ejecutiva"].includes(preferences?.font) ? preferences.font : "profesional";
+  const font = ["referencia", "profesional", "clasica", "moderna", "editorial", "ejecutiva"].includes(preferences?.font) ? preferences.font : "referencia";
   const size = Object.hasOwn(sizePresets, preferences?.size) ? preferences.size : "normal";
   const theme = ["marino", "crema", "claro", "azul", "arena"].includes(preferences?.theme) ? preferences.theme : "marino";
   document.body.dataset.font = $("#fontChoice").value = font;
@@ -1849,7 +1849,7 @@ function applyAppearance(preferences) {
 }
 function saveAppearance() {
   const preferences = {
-    fontRelease: 1,
+    fontRelease: 2,
     themeRelease: 2,
     font: $("#fontChoice").value,
     size: $("#textSize").value,
@@ -2038,11 +2038,11 @@ try {
       (!savedAppearance.titlePx || savedAppearance.titlePx===42) &&
       (!savedAppearance.subtitlePx || savedAppearance.subtitlePx===24) &&
       (!savedAppearance.bodyPx || savedAppearance.bodyPx===16);
-    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"profesional",fontRelease:1,theme:"marino",themeRelease:2};
+    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"referencia",fontRelease:2,theme:"marino",themeRelease:2};
     applyAppearance(updatedAppearance);
     try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
-  }else if(savedAppearance && savedAppearance.themeRelease!==2){
-    const updatedAppearance={...savedAppearance,theme:"marino",themeRelease:2};
+  }else if(savedAppearance && (savedAppearance.themeRelease!==2 || savedAppearance.fontRelease!==2)){
+    const updatedAppearance={...savedAppearance,...(savedAppearance.themeRelease!==2?{theme:"marino",themeRelease:2}:{}),...(savedAppearance.fontRelease!==2?{font:"referencia",fontRelease:2}:{})};
     applyAppearance(updatedAppearance);
     try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
   }else applyAppearance(savedAppearance || defaultAppearance);
