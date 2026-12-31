@@ -17,6 +17,26 @@
       }catch(_error){/* El enlace externo sigue disponible si el navegador bloquea el ajuste de altura. */}
     });
   }
+  // Solo el aspecto de las calculadoras incrustadas, sin tocar sus datos ni su código original.
+  function syncEmbeddedTypography(){
+    for(const embedded of [frame,salaryFrame]){
+      try{
+        const doc=embedded?.contentDocument;
+        if(!doc?.head)continue;
+        let typography=doc.getElementById("monte-carlo-embedded-typography");
+        if(document.body.dataset.font!=="profesional"){typography?.remove();continue;}
+        if(!typography){
+          typography=doc.createElement("style");
+          typography.id="monte-carlo-embedded-typography";
+          typography.textContent="@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'); @media screen { html,body,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,p,th,td,strong,small { font-family: Inter, 'Segoe UI', Arial, sans-serif !important; } h1,h2,h3,h4 { letter-spacing:-0.02em; } input[type=number], th, td { font-variant-numeric:tabular-nums; } }";
+          doc.head.appendChild(typography);
+        }
+      }catch(_error){/* Si el navegador bloquea el acceso, se conserva el estilo independiente. */}
+    }
+  }
+  for(const embedded of [frame,salaryFrame])embedded?.addEventListener("load",syncEmbeddedTypography);
+  new MutationObserver(syncEmbeddedTypography).observe(document.body,{attributes:true,attributeFilter:["data-font"]});
+  syncEmbeddedTypography();
   let bills=[], pendingRoute=null, electricityReady=false;
   const $=(s)=>document.querySelector(s);
   const norm=(value)=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();
