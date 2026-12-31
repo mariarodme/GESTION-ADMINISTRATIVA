@@ -79,7 +79,7 @@ function seedUpcomingHolidays(data) {
   return true;
 }
 const TRACKING = {
-  pendiente: "Pendiente",
+  pendiente: "Por confirmar",
   disfrutado: "Disfrutado",
   pago_pendiente: "Trabajado – Pago pendiente",
   pagado: "Trabajado – Pagado",
@@ -228,7 +228,7 @@ function monthLabel(month) {
 function ensureOpen(...dates) {
   const month = dates.map((date) => date?.slice(0, 7)).find((part) => state.closedMonths?.[part]);
   if (!month) return true;
-  alert(`El período ${monthLabel(month)} está cerrado. Reabrilo desde Resumen del período antes de modificarlo.`);
+  alert(`El período ${monthLabel(month)} está cerrado. Reabrilo desde Resumen y pendientes antes de modificarlo.`);
   return false;
 }
 function protectedChange(previous, current) {
@@ -570,31 +570,20 @@ function renderHolidayFilter() {
   const select = $("#holidayFilter");
   const selected = select.value;
   const month = $("#month").value;
-  const holidays = [...state.holidays].sort((a, b) => a.date.localeCompare(b.date));
+  const holidays = state.holidays.filter(x => !month || x.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date));
+  select.closest("label").hidden = $("#typeFilter").value === "ordinario";
   const years = [...new Set(holidays.map((x) => x.date.slice(0, 4)))];
   select.innerHTML = '<option value="">Todos los feriados</option>' +
     years.map((year) => `<optgroup label="${escapeHtml(year)}">${holidays
       .filter((x) => x.date.startsWith(year + "-"))
       .map((x) => `<option value="${escapeHtml(x.date)}">${escapeHtml(displayDate(x.date))} · ${escapeHtml(x.name)}</option>`)
       .join("")}</optgroup>`).join("");
-  select.value = selected && selected.startsWith(month) ? selected : "";
+  select.value = selected && selected.startsWith(month) && $("#typeFilter").value !== "ordinario" ? selected : "";
 }
 function renderEmployeeCard(person) {
-  const entries = state.entries.filter((entry) => entry.employeeId === person.id);
-  const counts = [
-    ["Registros", entries.length, "total"],
-    ["Libres pendientes", entries.filter((entry) => entry.trackingState === "libre_pendiente").length, "pending"],
-    ["Pagados", entries.filter((entry) => entry.trackingState === "pagado").length, "paid"],
-    ["Pendientes", entries.filter((entry) => PENDING_STATES.includes(entry.trackingState)).length, "pending"],
-  ];
-  const initials = person.name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toLocaleUpperCase("es")).join("");
-  const shortCompany = person.company === companies[0] ? "Monte Carlo" : "Jacó Beach Onsite";
-  const archived = isArchived(person);
-  return `<article class="person-card${archived ? " is-archived" : ""}">
-    <div class="person-card-head"><span class="person-avatar" aria-hidden="true">${escapeHtml(initials)}</span><div class="person-identity"><h4>${escapeHtml(person.name)}</h4><small>${escapeHtml(shortCompany)} · ${archived ? "Archivado" : "Activo"}${person.exitReason ? " · " + escapeHtml(person.exitReason) : ""}${person.startDate ? " · Ingreso: " + escapeHtml(displayDate(person.startDate)) : ""}${person.endDate ? " · Salida: " + escapeHtml(displayDate(person.endDate)) : ""}</small></div></div>
-    <div class="person-stats">${counts.map(([label, count, tone]) => `<div class="person-stat person-stat-${tone}"><span>${label}</span><strong>${count}</strong></div>`).join("")}</div>
-    <div class="person-actions"><button type="button" class="secondary" data-profile="${escapeHtml(person.id)}" aria-label="Ver ficha de ${escapeHtml(person.name)}">Ver ficha</button>${archived ? "" : `<button type="button" class="person-add" data-new-for-employee="${escapeHtml(person.id)}" aria-label="Registrar día para ${escapeHtml(person.name)}">+ Registrar día</button>`}<button type="button" class="link" data-edit-employee="${escapeHtml(person.id)}" aria-label="Editar a ${escapeHtml(person.name)}">Editar</button><button type="button" class="link${archived ? "" : " danger"}" data-remove-employee="${escapeHtml(person.id)}" aria-label="${archived ? "Reactivar" : "Registrar salida"} a ${escapeHtml(person.name)}">${archived ? "Reactivar" : "Registrar salida"}</button></div>
-  </article>`;
+  const pending = state.entries.filter(entry => entry.employeeId === person.id && PENDING_STATES.includes(entry.trackingState)).length;
+  const initials = person.name.trim().split(/\s+/).slice(0,2).map(part => part.charAt(0).toLocaleUpperCase("es")).join("");
+  return `<article class="person-card${isArchived(person) ? " is-archived" : ""}"><div class="person-card-head"><span class="person-avatar" aria-hidden="true">${escapeHtml(initials)}</span><div class="person-identity"><h4>${escapeHtml(person.name)}</h4><small>${isArchived(person) ? "Archivado" : "Activo"}</small></div></div><span class="person-pending ${pending ? "has-pending" : ""}">${pending ? pending + " pendiente" + (pending === 1 ? "" : "s") : "Sin pendientes"}</span><button type="button" class="secondary" data-profile="${escapeHtml(person.id)}" aria-label="Ver ficha de ${escapeHtml(person.name)}">Ver ficha →</button></article>`;
 }
 
 const vacationPanel = document.createElement("section");
@@ -726,6 +715,7 @@ function renderPersonProfile() {
   const person = state.employees.find((item) => item.id === activePersonId);
   $("#downloadPerson").disabled = $("#printPerson").disabled = !person;
   renderVacations(person);
+  $("#personProfileActions").innerHTML = person ? `${isArchived(person) ? "" : `<button type="button" class="primary" data-new-for-employee="${escapeHtml(person.id)}">+ Registrar día</button>`}<button type="button" class="secondary" data-edit-employee="${escapeHtml(person.id)}">Editar colaborador</button>${person.adminNote ? "" : `<button type="button" class="secondary" data-edit-notes-profile>Agregar notas</button>`}<button type="button" class="link${isArchived(person) ? "" : " danger"}" data-remove-employee="${escapeHtml(person.id)}">${isArchived(person) ? "Reactivar" : "Registrar salida"}</button>` : "";
   $("#personGeneralNote").hidden = !person?.adminNote;
   $("#personGeneralNoteText").textContent = person?.adminNote || "";
   if (!person) {
@@ -837,7 +827,7 @@ $("#historyType").addEventListener("change", renderHistory);
 function renderTasks(month) {
   const pending = state.entries.filter((entry) => entry.date.startsWith(month) && PENDING_STATES.includes(entry.trackingState))
     .sort((a,b) => a.date.localeCompare(b.date) || (employee(a)?.name || "").localeCompare(employee(b)?.name || "", "es"));
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = localToday();
   const due = state.holidays.filter((holiday) => holiday.date.startsWith(month) && holiday.date <= today)
     .sort((a,b) => a.date.localeCompare(b.date))
     .map((holiday) => {
@@ -898,6 +888,7 @@ function render() {
     .join("");
   updateRecordSelection();
   const visiblePeople = state.employees.filter((person) =>
+    (!$("#teamSearch").value || normalize(person.name).includes(normalize($("#teamSearch").value))) &&
     (!teamFilter || person.company === teamFilter) &&
     (teamStatus === "archived" ? isArchived(person) : !isArchived(person)));
   const visibleEntries = state.entries.filter((entry) => visiblePeople.some((person) => person.id === entry.employeeId));
@@ -909,6 +900,9 @@ function render() {
       return `<section class="team-group"><div class="team-header"><div><span class="team-eyebrow">EMPRESA</span><h3>${escapeHtml(company)}</h3></div><span class="team-count">${members.length} colaborador${members.length === 1 ? "" : "es"}</span></div>
         <div class="team-list">${members.length ? members.map(renderEmployeeCard).join("") : '<p class="team-empty">No hay colaboradores en esta categoría.</p>'}</div></section>`;
     }).join("");
+  const salaryChoice = $("#salaryPerson"), previousSalary = salaryChoice.value;
+  salaryChoice.innerHTML = '<option value="">Ingresar nombre manualmente</option>' + state.employees.filter(p => !isArchived(p)).sort((a,b)=>a.name.localeCompare(b.name,"es")).map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} · ${escapeHtml(p.company)}</option>`).join("");
+  if ([...salaryChoice.options].some(o=>o.value===previousSalary)) salaryChoice.value=previousSalary;
   renderHolidays();
   renderEntryEmployeeOptions($("#entryForm").elements.date.value || localToday(), $("#entryForm").elements.employeeId.value);
   renderCalendar();
@@ -993,7 +987,7 @@ function renderCalendarDayList() {
     filter === "trabajaron" && WORKED_STATES.includes(entry.trackingState) ||
     filter === entry.trackingState);
   $("#calendarDayEntries").innerHTML = filter === "sin_registro"
-    ? (missing.length ? missing.map((person) => `<div class="calendar-detail-row"><div class="calendar-detail-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.company)} · Sin registro en esta fecha</small></div></div>`).join("")
+    ? (missing.length ? missing.map((person) => `<div class="calendar-detail-row"><div class="calendar-detail-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.company)} · Sin registro en esta fecha</small></div>${isClosed(date) ? "" : `<button type="button" class="secondary" data-day-new="${escapeHtml(person.id)}">Registrar</button>`}</div>`).join("")
       : '<p class="calendar-detail-empty">Todos los colaboradores tienen registro en esta fecha.</p>')
     : (visible.length ? visible.map((entry) => `<div class="calendar-detail-row">
         <div class="calendar-detail-person"><strong>${escapeHtml(employee(entry)?.name || "Colaborador eliminado")}</strong><small>${escapeHtml(employee(entry)?.company || "—")} · ${entry.type === "feriado" ? "Feriado" : "Ordinario"}</small></div>
@@ -1015,7 +1009,7 @@ function openCalendarDay(date) {
   const dialog = $("#calendarDayDialog");
   const holiday = state.holidays.find((item) => item.date === date);
   dialog.dataset.date = date;
-  dialog.dataset.filter = "todos";
+  dialog.dataset.filter = holiday && !state.entries.some(e=>e.date===date) ? "sin_registro" : "todos";
   $("#calendarDayTitle").textContent = new Intl.DateTimeFormat("es-CR", {
     day:"numeric", month:"long", year:"numeric", timeZone:"UTC",
   }).format(new Date(date + "T12:00:00Z"));
@@ -1172,6 +1166,26 @@ function updateEntryStatusFields() {
   updateEntryWarning();
 }
 $("#entryForm").elements.trackingState.addEventListener("change", updateEntryStatusFields);
+function syncEntryGuide() {
+  const status = $("#entryForm").elements.trackingState.value;
+  $("#entrySituation").value = WORKED_STATES.includes(status) ? "trabajo" : status;
+  $("#entryResolution").value = WORKED_STATES.includes(status) ? status : "";
+  $("#entryResolutionWrap").hidden = !WORKED_STATES.includes(status);
+  $("#entryResolution").required = $("#entrySituation").value === "trabajo";
+}
+function applyEntryGuide() {
+  const worked = $("#entrySituation").value === "trabajo";
+  $("#entryResolutionWrap").hidden = !worked;
+  $("#entryResolution").required = worked;
+  if (!worked) $("#entryResolution").value = "";
+  $("#entryForm").elements.trackingState.value = worked ? $("#entryResolution").value : $("#entrySituation").value;
+  updateEntryStatusFields();
+}
+$("#entrySituation").addEventListener("change",applyEntryGuide);
+$("#entryResolution").addEventListener("change",applyEntryGuide);
+$("#entryForm").elements.date.addEventListener("input",()=>{
+  if (!editing) $("#entryForm").elements.type.value=state.holidays.some(h=>h.date===$("#entryForm").elements.date.value)?"feriado":"ordinario";
+});
 function openEntry(x, selectedDate) {
   if (!ensureOpen(x?.date, selectedDate)) return;
   if (!state.employees.length) {
@@ -1187,8 +1201,9 @@ function openEntry(x, selectedDate) {
   if (x) {
     for (const k of ["employeeId", "date", "type", "note"])
       f.elements[k].value = x[k] ?? "";
-  } else f.elements.type.value = "feriado";
+  } else f.elements.type.value = state.holidays.some(h=>h.date===f.elements.date.value) ? "feriado" : "ordinario";
   f.elements.trackingState.value = x?.trackingState || "";
+  syncEntryGuide();
   f.elements.paidAt.value = x?.paidAt || "";
   f.elements.compensatoryDate.value = x?.compensatoryDate || "";
   updateEntryStatusFields();
@@ -1225,8 +1240,11 @@ $("#entryDialog").addEventListener("close", () => {
     openCalendarDay(date);
   }
 });
-$("#newEntry").onclick = () => openEntry();
-$("#newEntryFromControl").onclick = () => openEntry();
+const registerChoice = $("#registerChoice");
+for (const selector of ["#newEntry","#newEntryFromControl","#homeRegister"]) $(selector).onclick=()=>registerChoice.showModal();
+$("#closeRegisterChoice").onclick=()=>registerChoice.close();
+$("#registerSingle").onclick=()=>{registerChoice.close(); const month=$("#month").value; const today=localToday(); openEntry(null,today.startsWith(month)?today:month+"-01");};
+$("#registerBulk").onclick=()=>{registerChoice.close();const month=$("#month").value; const holiday=state.holidays.find(h=>h.date.startsWith(month)&&!isClosed(h.date));openBulk(holiday?.date);};
 $("#bulkFromControl").onclick = () => openBulk();
 $("#closeDialog").onclick = $("#cancelDialog").onclick = () =>
   $("#entryDialog").close();
@@ -1429,7 +1447,7 @@ function openBulk(preferredDate) {
   if (!state.employees.length) return alert("Primero agregá al menos un colaborador.");
   const holidays = state.holidays.filter((holiday) => !isClosed(holiday.date))
     .sort((a, b) => a.date.localeCompare(b.date));
-  if (!holidays.length) return alert("No hay feriados abiertos para registrar. Reabrí el mes desde Resumen del período.");
+  if (!holidays.length) return alert("No hay feriados abiertos para registrar. Reabrí el mes desde Resumen y pendientes.");
   $("#bulkHoliday").innerHTML = holidays.map((holiday) =>
     `<option value="${escapeHtml(holiday.date)}">${escapeHtml(displayDate(holiday.date))} · ${escapeHtml(holiday.name)}</option>`).join("");
   const today = new Date().toLocaleDateString("en-CA");
@@ -1622,15 +1640,23 @@ document.addEventListener("click", (e) => {
     newForEmployee = e.target.closest("[data-new-for-employee]"),
     profile = e.target.closest("[data-profile]");
   if (profile) openPersonProfile(profile.dataset.profile);
+  if (e.target.closest("[data-edit-notes-profile]")) $("#editPersonNotes").click();
   if (newForEmployee) {
     openEntry(null);
-    $("#entryForm").elements.employeeId.value = newForEmployee.dataset.newForEmployee;
+    if ($("#entryDialog").open) { $("#entryForm").elements.employeeId.value = newForEmployee.dataset.newForEmployee; updateEntryWarning(); }
   }
   if (editEmployee)
     openEmployee(
       state.employees.find((x) => x.id === editEmployee.dataset.editEmployee),
     );
   if (edit) openEntry(state.entries.find((x) => x.id === edit.dataset.edit));
+  const dayNew=e.target.closest("[data-day-new]");
+  if (dayNew) {
+    const date=$("#calendarDayDialog").dataset.date;
+    $("#calendarDayDialog").close(); returnToCalendarDate=date;
+    openEntry(null,date);
+    if($("#entryDialog").open){$("#entryForm").elements.employeeId.value=dayNew.dataset.dayNew;updateEntryWarning();}else{returnToCalendarDate=null;openCalendarDay(date);}
+  }
   if (dayEdit) {
     const record = state.entries.find((x) => x.id === dayEdit.dataset.dayEdit);
     if (record) {
@@ -1708,7 +1734,7 @@ $("#menuDisclosure").addEventListener("toggle", () =>
   $("#menuToggle").setAttribute("aria-label", $("#menuDisclosure").open ? "Cerrar menú" : "Abrir menú"),
 );
 document.addEventListener("click", (event) => {
-  if ($("#menuDisclosure").open && !event.target.closest("#menuDisclosure"))
+  if ($("#menuDisclosure").open && !event.target.closest("#menuDisclosure, #sideNav"))
     $("#menuDisclosure").open = false;
 });
 document.addEventListener("keydown", (event) => {
@@ -1722,7 +1748,7 @@ function showView(view, scroll = true) {
   const selected = views.has(view) ? view : "inicio";
   document.body.dataset.view = selected;
   document.querySelectorAll("#sideNav a, #menuPanel a").forEach((item) => {
-    const active = item.getAttribute("href") === `#${selected}`;
+    const active = item.getAttribute("href") === `#${selected === "ficha" ? "equipo" : selected}`;
     item.classList.toggle("active", active);
     if (active) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
@@ -2069,6 +2095,7 @@ function updateRecordSelection() {
   const visible = filters().filter((entry) => !isClosed(entry.date));
   $("#selectedRecordCount").textContent = `${selectedRecords.size} registro(s) seleccionados`;
   $("#openRecordUpdate").disabled = selectedRecords.size === 0;
+  $(".record-selection-bar").hidden = selectedRecords.size === 0;
   const selectAll = $("#selectVisibleRecords");
   selectAll.disabled = visible.length === 0;
   selectAll.checked = visible.length > 0 && visible.every((entry) => selectedRecords.has(entry.id));
@@ -2186,6 +2213,7 @@ $("#confirmCleanPrint").onclick = () => {
   window.print();
 };
 window.addEventListener("afterprint", clearPrintSheet);
+$("#teamSearch").addEventListener("input",render);
 const LAST_FILTERS_KEY = "jaco-jornadas-ultima-vista-v1";
 const rememberedFields = ["month", "search", "companyFilter", "typeFilter", "trackingFilter", "holidayFilter",
   "matrixYear", "matrixCompany", "holidayYear", "reportMonth", "reportYear", "reportCompany", "reportCutoff"];
@@ -2201,6 +2229,7 @@ function restoreFilters() {
   renderHolidayFilter();
   renderReports();
   for (const key of rememberedFields) {
+    if (key === "holidayFilter") renderHolidayFilter();
     const element = $("#" + key), value = saved.fields?.[key];
     if (typeof value !== "string" || value.length > 150) continue;
     if (key === "month" && !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) continue;
@@ -2260,4 +2289,5 @@ window.jornadasCloud?.start({
   refreshBackups() { renderBackups(); },
   downloadBackup() { $("#backup").click(); },
 });
+
 

@@ -17,7 +17,7 @@
       }catch(_error){/* El enlace externo sigue disponible si el navegador bloquea el ajuste de altura. */}
     });
   }
-  let bills=[], pendingRoute=null;
+  let bills=[], pendingRoute=null, electricityReady=false;
   const $=(s)=>document.querySelector(s);
   const norm=(value)=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();
   const billMonth=(r)=>String(r.checkOut||r.checkIn||"").slice(0,7);
@@ -29,6 +29,7 @@
   }
   function refresh(){
     if(typeof renderTasks==="function")renderTasks($("#month").value);
+    updateElectricDashboard();
     if($("#globalSearchDialog")?.open)search();
   }
   if(frame){
@@ -40,6 +41,7 @@
         if(Number.isFinite(height)&&height>=300&&height<=12000)frame.style.height=height+"px";
       }
       if(data?.type==="monte-carlo-electricity-records"&&Array.isArray(data.records)){
+        electricityReady=true;
         bills=data.records.filter((r)=>r&&typeof r.id==="string"&&typeof r.clientName==="string");
         refresh();
       }
@@ -49,6 +51,31 @@
       if(pendingRoute)frame.contentWindow?.postMessage(pendingRoute,location.origin);
     });
   }
+  function updateElectricDashboard(){
+    const month=$("#month").value;
+    const count=$("#electricTaskCount"), period=$("#electricTaskPeriod");
+    if(!electricityReady){period.textContent="Facturas aún no disponibles";count.textContent="—";return;}
+    const relevant=bills.filter(r=>billMonth(r)===month);
+    const drafts=relevant.filter(r=>r.workflow==="draft").length;
+    const unpaid=relevant.filter(r=>r.workflow!=="draft"&&r.status!=="paid").length;
+    count.textContent=(drafts+unpaid)+" por atender";
+    period.textContent=monthLabel(month)+" · "+drafts+" borradores · "+unpaid+" sin pagar";
+  }
+  $("#month").addEventListener("change",updateElectricDashboard);
+  $("#controlMonth").addEventListener("change",updateElectricDashboard);
+  document.addEventListener("click",e=>{if(e.target.closest("#previousMonth,#nextMonth,#applyPreset,#clearFilters,[data-quick-filter]"))setTimeout(updateElectricDashboard,0)});
+  $("#homeElectric").onclick=()=>{
+    route("electricidad");
+    const open=()=>{try{const btn=frame.contentDocument?.getElementById("overviewNew");if(btn){btn.click();return true}}catch{}return false};
+    if(!open())frame.addEventListener("load",open,{once:true});
+  };
+  function selectSalaryPerson(){
+    const person=state.employees.find(p=>p.id===$("#salaryPerson").value);
+    if(!person)return;
+    try{const name=salaryFrame.contentDocument?.getElementById("nombre");if(name){name.value=person.name;name.dispatchEvent(new Event("input",{bubbles:true}));}}catch{}
+  }
+  $("#salaryPerson").addEventListener("change",selectSalaryPerson);
+  salaryFrame?.addEventListener("load",selectSalaryPerson);
   const dialog=$("#globalSearchDialog"),input=$("#globalSearchInput"),results=$("#globalSearchResults");
   function search(){
     const query=norm(input.value);results.replaceChildren();
@@ -108,5 +135,7 @@
   }
   $("#installAppButton").onclick=install;$("#installAppMenu").onclick=install;installationUI();
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  window.renderUnifiedHomeTasks=()=>updateElectricDashboard();
   refresh();
 })();
+

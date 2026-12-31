@@ -1,6 +1,6 @@
-const CACHE_NAME="monte-carlo-unificado-v2";
+const CACHE_NAME="monte-carlo-unificado-v3";
 const BASE=new URL("./",self.location.href).pathname;
-const CORE=["index.html","styles.css","app.js","unified.js","cloud.js","firebase-config.js","xlsx.js","manifest.webmanifest","app-icon.svg","icon-180.png","icon-192.png","icon-512.png","monte_carlo_pool_hero.jpg","monte_carlo_office_hero.jpg"].map((name)=>BASE+name);
+const CORE=["index.html","styles.css","app.js","unified.js","cloud.js","firebase-config.js","xlsx.js","manifest.webmanifest","app-icon.svg","icon-180.png","icon-192.png","icon-512.png","monte_carlo_pool_hero.jpg","monte_carlo_office_hero.jpg","images/monte-carlo-piscina-octubre.jpg"].map((name)=>BASE+name);
 self.addEventListener("install",(event)=>{
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE_NAME).then(async(cache)=>{
@@ -27,3 +27,4 @@ self.addEventListener("fetch",(event)=>{
     return response;
   }).catch(()=>caches.match(request,{ignoreSearch:true})));
 });
+
