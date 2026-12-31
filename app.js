@@ -940,6 +940,20 @@ function renderCalendar() {
   const month = $("#month").value;
   if (!/^\d{4}-\d{2}$/.test(month)) return;
   const [year, number] = month.split("-").map(Number);
+  const calendarYears = [...new Set([
+    ...Array.from({length:81}, (_,i)=>2020+i),
+    ...state.holidays.map(h=>Number(h.date.slice(0,4))),
+    ...state.entries.map(e=>Number(e.date.slice(0,4))),
+    year
+  ])].filter(y=>Number.isInteger(y)&&y>=1000&&y<=9999).sort((x,y)=>x-y);
+  const yearSelect=$("#calendarYear"), yearSignature=calendarYears.join(",");
+  if(yearSelect.dataset.years!==yearSignature){
+    yearSelect.innerHTML=calendarYears.map(y=>`<option value="${y}">${y}</option>`).join("");
+    yearSelect.dataset.years=yearSignature;
+  }
+  yearSelect.value=String(year);
+  $("#calendarMonth").value=String(number).padStart(2,"0");
+  $("#calendarToday").disabled=month===localToday().slice(0,7);
   const start = (new Date(Date.UTC(year, number - 1, 1)).getUTCDay() + 6) % 7;
   const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
   $("#calendarTitle").textContent = new Intl.DateTimeFormat("es-CR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, number - 1, 1)));
@@ -1723,12 +1737,20 @@ for (const selector of ["#matrixYear", "#holidayYear"]) {
 $("#matrixYear").addEventListener("change", renderMatrix);
 $("#matrixCompany").addEventListener("change", renderMatrix);
 $("#holidayYear").addEventListener("change", renderHolidays);
+function selectCalendarPeriod(period) {
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(period))return;
+  $("#month").value=period;
+  $("#month").dispatchEvent(new Event("change",{bubbles:true}));
+}
+for(const selector of ["#calendarMonth","#calendarYear"]){
+  $(selector).addEventListener("change",()=>selectCalendarPeriod($("#calendarYear").value+"-"+$("#calendarMonth").value));
+}
+$("#calendarToday").onclick=()=>selectCalendarPeriod(localToday().slice(0,7));
 for (const [button, offset] of [["#previousMonth", -1], ["#nextMonth", 1]])
   $(button).onclick = () => {
     const [year, month] = $("#month").value.split("-").map(Number);
     const date = new Date(Date.UTC(year, month - 1 + offset, 1));
-    $("#month").value = date.toISOString().slice(0, 7);
-    render();
+    selectCalendarPeriod(date.toISOString().slice(0, 7));
   };
 $("#menuDisclosure").addEventListener("toggle", () =>
   $("#menuToggle").setAttribute("aria-label", $("#menuDisclosure").open ? "Cerrar menú" : "Abrir menú"),
