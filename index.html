@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261231-11" />
+    <link rel="stylesheet" href="styles.css?v=20261231-12" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -84,8 +84,8 @@
   <div class="admin-control-grid">
     <section class="panel admin-card"><div class="admin-card-heading"><h3>Lista de revisión</h3><span id="adminProgress" class="count"></span></div><div id="adminChecks" class="admin-checks" aria-live="polite"></div><p class="admin-note">El cierre bloquea únicamente los registros de feriados. Electricidad y planilla permanecen independientes.</p></section>
     <section class="panel admin-card"><div class="admin-card-heading"><h3>Avisos</h3><span class="count" id="adminAlertsCount"></span></div><div id="adminAlerts" class="admin-alerts" aria-live="polite"></div><p class="admin-note">Los avisos se actualizan al consultar esta página. No se envían correos ni notificaciones al celular.</p></section>
-    <section class="panel admin-card admin-wide"><div class="admin-card-heading"><div><h3>Comparación de períodos</h3><p class="admin-note">Situación actual de los registros de cada mes, no una reconstrucción histórica.</p></div><a href="#reportes" id="adminReports" class="secondary">Reporte del mes</a></div><div class="table-wrap"><table class="admin-comparison"><thead><tr><th>Período</th><th>Registros</th><th>Feriados pendientes</th><th>Facturas sin pagar</th><th>Borradores de cobro</th></tr></thead><tbody id="adminComparison"></tbody></table></div></section>
-    <section class="panel admin-card admin-wide"><div class="admin-card-heading"><div><h3>Respaldo y acceso</h3><p class="admin-note" id="adminBackupSummary"></p></div><a class="secondary" href="#configuracion">Configuración</a></div><div class="admin-backup-actions"><button class="primary" type="button" id="adminBackup">Descargar respaldo de feriados</button><button class="secondary" type="button" id="adminLocalCopy">Guardar copia local ahora</button><a class="secondary" href="../CALCULADORA-ELECTRICIDAD-/" target="_blank" rel="noopener">Respaldo de electricidad ↗</a></div><p id="adminBackupFeedback" role="status" class="admin-note"></p><p class="admin-note">Conservá los respaldos en un lugar privado. Las copias locales no se sincronizan. La calculadora salarial no registra pagos ni cierres de planilla.</p></section>
+    <section class="panel admin-card admin-wide"><div class="admin-card-heading"><div><h3>Comparación de períodos</h3><p class="admin-note">Situación actual de los registros de cada mes, no una reconstrucción histórica.</p></div><a href="#reportes" id="adminReports" class="secondary">Reporte del mes</a></div><div class="table-wrap"><table class="admin-comparison"><thead><tr><th>Período</th><th>Registros</th><th>Estados pendientes</th><th>Registros faltantes</th><th>Facturas sin pagar</th><th>Borradores de cobro</th></tr></thead><tbody id="adminComparison"></tbody></table></div></section>
+    <section class="panel admin-card admin-wide"><div class="admin-card-heading"><div><h3>Respaldo y acceso</h3><p class="admin-note" id="adminBackupSummary"></p></div><a class="secondary" href="#configuracion">Configuración</a></div><div class="admin-backup-actions"><button class="primary" type="button" id="adminBackup">Descargar respaldo de feriados</button><button class="secondary" type="button" id="adminLocalCopy">Guardar copia local ahora</button><a class="secondary" href="../CALCULADORA-ELECTRICIDAD-/" target="_blank" rel="noopener">Abrir electricidad ↗</a></div><p id="adminBackupFeedback" role="status" class="admin-note"></p><p class="admin-note">Conservá los respaldos en un lugar privado. Las copias locales no se sincronizan. La calculadora salarial no registra pagos ni cierres de planilla.</p></section>
   </div>
 </section>
 <section id="electricidad" class="electricity-section">
@@ -665,8 +665,8 @@
     <script src="firebase-config.js?v=20260927-3"></script>
     <script src="cloud.js?v=20261203-1"></script>
     <script src="xlsx.js?v=20260928-12"></script>
-    <script src="app.js?v=20261231-11"></script>
-    <script src="unified.js?v=20261231-11"></script>
+    <script src="app.js?v=20261231-12"></script>
+    <script src="unified.js?v=20261231-12"></script>
   </body>
 </html>
 

@@ -171,7 +171,7 @@ html.embed .section-label{letter-spacing:.07em}
     const olderBills=bills.filter(r=>billMonth(r)&&billMonth(r)<month&&r.workflow!=="draft"&&r.status!=="paid").length;
     const checks=[
       ["Estados y compensaciones",pending.length+" registros pendientes",pending.length?"warn":"ok",()=>route("resumen"),"Feriados"],
-      ["Registros de feriados",missing+" colaboradores sin registro (incluye fechas futuras del mes)",missing?"warn":"ok",()=>route("calendario"),"Calendario"],
+      ["Registros de feriados",missing+" registros faltantes (incluye fechas futuras del mes)",missing?"warn":"ok",()=>route("calendario"),"Calendario"],
       ["Facturas de electricidad",electricityReady?counts.unpaid+" facturas sin pagar":"Historial no disponible",!electricityReady?"unknown":counts.unpaid?"warn":"ok",()=>document.querySelector('[data-electric-metric="unpaid"]').click(),"Electricidad"],
       ["Borradores de cobro",electricityReady?counts.drafts+" borradores por terminar":"Historial no disponible",!electricityReady?"unknown":counts.drafts?"warn":"ok",()=>document.querySelector('[data-electric-metric="draft"]').click(),"Electricidad"]
     ];
@@ -181,23 +181,18 @@ html.embed .section-label{letter-spacing:.07em}
     $("#adminCloseDetail").textContent=closed?"Podés consultar el período o reabrirlo si necesitás corregirlo.":pending.length||missing?"Hay asuntos de feriados que requieren revisión antes de cerrar.":"No hay pendientes ni feriados sin registro en este período.";
     $("#adminCloseAction").textContent=closed?"Reabrir feriados":"Revisar cierre";
     const alerts=[];
-    if(pending.length)alerts.push(["Compensaciones o estados pendientes",pending.length+" registros del período seleccionado","warn",()=>route("resumen"),"Ver"]);
-    if(missing)alerts.push(["Feriados sin completar",missing+" registros faltantes, incluidas fechas futuras","warn",()=>route("calendario"),"Ver"]);
     if(previous)alerts.push(["Pendientes de meses anteriores",previous+" registros de personal","warn",()=>route("pendientes"),"Ver"]);
-    if(electricityReady&&counts.unpaid)alerts.push(["Facturas sin pagar",counts.unpaid+" en el período seleccionado","warn",()=>document.querySelector('[data-electric-metric="unpaid"]').click(),"Ver"]);
     if(electricityReady&&olderBills)alerts.push(["Cobros de meses anteriores",olderBills+" facturas sin pagar; revisar su historial","warn",()=>route("electricidad"),"Ver"]);
-    if(electricityReady&&counts.drafts)alerts.push(["Borradores de cobro",counts.drafts+" por terminar","warn",()=>document.querySelector('[data-electric-metric="draft"]').click(),"Ver"]);
-    if(!electricityReady)alerts.push(["Electricidad sin verificar","El historial aún no está disponible.","unknown",()=>route("electricidad"),"Consultar"]);
     for(const holiday of future)alerts.push([holiday.name,displayDate(holiday.date)+" · Próximos 30 días","unknown",()=>openCalendarDay(holiday.date),"Ver fecha"]);
     $("#adminAlerts").replaceChildren(...(alerts.length?alerts.map(r=>itemRow(...r)):[itemRow("Sin avisos","No hay asuntos adicionales en este momento.","ok")]));
     $("#adminAlertsCount").textContent=alerts.length+" aviso"+(alerts.length===1?"":"s");
-    const attention=alerts.filter(r=>r[2]==="warn").length;
+    const attention=checks.filter(r=>r[2]==="warn").length+alerts.filter(r=>r[2]==="warn").length;
     $("#adminNavCount").textContent=String(attention);$("#adminNavCount").hidden=attention===0;
     const [y,m]=month.split("-").map(Number);
     const rows=[-2,-1,0].map(offset=>{
       const p=new Date(Date.UTC(y,m-1+offset,1)).toISOString().slice(0,7),b=billCounts(p),entries=state.entries.filter(r=>r.date.startsWith(p));
       const tr=document.createElement("tr");
-      for(const value of [monthLabel(p),entries.length,entries.filter(r=>PENDING_STATES.includes(r.trackingState)).length,electricityReady?b.unpaid:"—",electricityReady?b.drafts:"—"]){const cell=document.createElement("td");cell.textContent=String(value);tr.append(cell);}
+      for(const value of [monthLabel(p),entries.length,entries.filter(r=>PENDING_STATES.includes(r.trackingState)).length,closeReview(p).missing,electricityReady?b.unpaid:"—",electricityReady?b.drafts:"—"]){const cell=document.createElement("td");cell.textContent=String(value);tr.append(cell);}
       if(p===month)tr.className="admin-current-row";
       return tr;
     });$("#adminComparison").replaceChildren(...rows);
