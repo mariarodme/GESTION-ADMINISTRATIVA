@@ -1806,7 +1806,7 @@ window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
 const APPEARANCE_KEY = "jaco-jornadas-apariencia";
 const sizePresets = {
   pequeno: {titlePx: 32, subtitlePx: 20, bodyPx: 13},
-  normal: {titlePx: 42, subtitlePx: 24, bodyPx: 16},
+  normal: {titlePx: 36, subtitlePx: 22, bodyPx: 15},
   grande: {titlePx: 48, subtitlePx: 28, bodyPx: 18},
   "muy-grande": {titlePx: 54, subtitlePx: 32, bodyPx: 20},
 };
@@ -1815,14 +1815,14 @@ const fontRanges = {
   subtitle: {min: 16, max: 42, step: 2},
   body: {min: 12, max: 26, step: 1},
 };
-const defaultAppearance = {font: "clasica", size: "normal", theme: "crema", ...sizePresets.normal};
+const defaultAppearance = {font: "profesional", size: "normal", theme: "crema", ...sizePresets.normal};
 function fontSize(value, range, fallback) {
   const n = Number(value);
   return Number.isFinite(n) && n >= range.min && n <= range.max
     ? Math.round(n) : fallback;
 }
 function applyAppearance(preferences) {
-  const font = ["clasica", "moderna", "editorial", "ejecutiva"].includes(preferences?.font) ? preferences.font : "clasica";
+  const font = ["profesional", "clasica", "moderna", "editorial", "ejecutiva"].includes(preferences?.font) ? preferences.font : "profesional";
   const size = Object.hasOwn(sizePresets, preferences?.size) ? preferences.size : "normal";
   const theme = ["crema", "claro", "azul", "arena"].includes(preferences?.theme) ? preferences.theme : "crema";
   document.body.dataset.font = $("#fontChoice").value = font;
@@ -1837,6 +1837,7 @@ function applyAppearance(preferences) {
 }
 function saveAppearance() {
   const preferences = {
+    fontRelease: 1,
     font: $("#fontChoice").value,
     size: $("#textSize").value,
     theme: $("#themeChoice").value,
@@ -1877,7 +1878,7 @@ document.querySelectorAll("[data-font-stepper] button").forEach((button) => {
 $("#resetAppearance").onclick = () => {
   applyAppearance(defaultAppearance);
   saveAppearance();
-  $("#settingsStatus").textContent = "Diseño original restablecido.";
+  $("#settingsStatus").textContent = "Diseño recomendado restablecido.";
 };
 $("#configBackup").onclick = () => $("#backup").click();
 renderBackups();
@@ -2018,7 +2019,16 @@ $("#importBackupFile").addEventListener("change", async (event) => {
   }
 });
 try {
-  applyAppearance(JSON.parse(localStorage.getItem(APPEARANCE_KEY)) || defaultAppearance);
+  const savedAppearance = JSON.parse(localStorage.getItem(APPEARANCE_KEY));
+  if(savedAppearance && !savedAppearance.fontRelease){
+    const previousNormal = savedAppearance.size==="normal" &&
+      (!savedAppearance.titlePx || savedAppearance.titlePx===42) &&
+      (!savedAppearance.subtitlePx || savedAppearance.subtitlePx===24) &&
+      (!savedAppearance.bodyPx || savedAppearance.bodyPx===16);
+    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"profesional",fontRelease:1};
+    applyAppearance(updatedAppearance);
+    try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
+  }else applyAppearance(savedAppearance || defaultAppearance);
 } catch {
   applyAppearance(defaultAppearance);
 }
