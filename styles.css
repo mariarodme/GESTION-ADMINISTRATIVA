@@ -1385,3 +1385,5 @@ body[data-font="referencia"] .metric-detail{font-size:11px}
 body[data-font="referencia"] .calendar-filterbar :is(.field,select){font-size:12px}
 }
 }
+
+@media screen{body[data-font="referencia"] #calendarYear{width:118px;min-width:118px;padding-inline:10px 22px;font-variant-numeric:tabular-nums} @media(max-width:720px){body[data-font="referencia"] #calendarYear{width:106px;min-width:106px;padding-inline:8px 18px}}}
