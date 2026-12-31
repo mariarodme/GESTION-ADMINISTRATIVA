@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <title>Gestión Administrativa · Monte Carlo & Onsite</title>
-    <link rel="stylesheet" href="styles.css?v=20261001-1" />
+    <link rel="stylesheet" href="styles.css?v=20261231-1" />
   </head>
   <body data-view="inicio">
     <div class="shell">
@@ -21,43 +21,26 @@
           <strong>MONTE CARLO</strong><small>GESTIÓN ADMINISTRATIVA · ONSITE</small>
         </div>
         <a class="cloud-indicator" href="#configuracion" id="cloudIndicator" title="Estado del guardado de Feriados">Datos guardados en este dispositivo</a>
-        <nav id="sideNav" aria-label="Navegación principal">
-          <span class="nav-title">MENÚ PRINCIPAL</span>
-          <a href="#inicio">Inicio</a>
-          <a href="#resumen">Control de Feriados</a>
-          <a href="#calendario">Calendario</a>
-          <a href="#registro">Control General</a>
-          <a href="#equipo">Colaboradores</a>
-          <a href="#electricidad">Electricidad</a>
-          <a href="#deducciones">Deducciones salariales</a>
-          <a href="#feriados">Feriados del año</a>
-          <a href="#matriz">Matriz Anual</a>
-          <a href="#pendientes">Pendientes</a>
-          <a href="#reportes">Reportes</a>
-          <a href="#historial">Historial</a>
-          <a href="#configuracion" class="nav-settings">⚙ &nbsp; Configuración y diseño</a>
-        </nav>
         <button type="button" class="global-search-trigger" id="globalSearchOpen" aria-label="Buscar en Feriados y Electricidad"><span aria-hidden="true">⌕</span><span>Buscar</span></button>
-        <details class="menu-disclosure" id="menuDisclosure">
-          <summary id="menuToggle" aria-label="Abrir menú" aria-controls="menuPanel">☰</summary>
-          <nav id="menuPanel" aria-label="Menú completo">
-            <span class="nav-title">MENÚ PRINCIPAL</span>
-            <a href="#inicio">Inicio</a>
-            <a href="#resumen">Control de Feriados</a>
-            <a href="#calendario">Calendario</a>
-            <a href="#registro">Control General</a>
-            <a href="#matriz">Matriz Anual</a>
-            <a href="#pendientes">Pendientes</a>
+        <details class="menu-disclosure" id="menuDisclosure"><summary id="menuToggle" aria-label="Abrir menú" aria-controls="sideNav">☰</summary></details>
+        <nav id="sideNav" aria-label="Navegación principal">
+          <a class="nav-home" href="#inicio">Inicio</a>
+          <div class="nav-group"><span class="nav-group-label">Feriados y personal</span>
+            <a href="#resumen">Resumen y pendientes</a>
+            <a href="#calendario">Calendario mensual</a>
+            <a href="#registro">Registros</a>
             <a href="#equipo">Colaboradores</a>
             <a href="#feriados">Feriados del año</a>
+            <a href="#pendientes">Pendientes de todos los meses</a>
             <a href="#reportes">Reportes</a>
-          <a href="#historial">Historial</a>
-            <a href="#electricidad">Electricidad</a>
-            <a href="#deducciones">Deducciones salariales</a>
-            <a href="#configuracion" class="nav-settings">⚙ &nbsp; Configuración y diseño</a>
-            <button type="button" id="installAppMenu" class="menu-install" hidden>Instalar en el celular</button>
-          </nav>
-        </details>
+            <a href="#matriz">Matriz anual</a>
+            <a href="#historial">Historial de cambios</a>
+          </div>
+          <div class="nav-group"><span class="nav-group-label">Consumos y cobros</span><a href="#electricidad">Electricidad</a></div>
+          <div class="nav-group"><span class="nav-group-label">Planilla</span><a href="#deducciones">Deducciones salariales</a></div>
+          <a href="#configuracion" class="nav-settings">⚙ Configuración</a>
+          <button type="button" id="installAppMenu" class="menu-install" hidden>Instalar en el celular</button>
+        </nav>
       </header>
       <main>
         <noscript><p class="script-notice">Este visor no ejecuta las funciones de la página. Para registrar o editar datos, abrila en Safari o desde GitHub Pages.</p></noscript>
@@ -70,46 +53,26 @@
             </div>
             <div class="hero-shade">
               <span class="hero-kicker">MONTE CARLO · JACÓ BEACH ONSITE</span>
-              <h1>Gestión<br />Administrativa</h1>
-              <span class="hero-rule"></span>
-              <p>Herramientas independientes para la administración de Monte Carlo.</p>
-              <a class="hero-cta" href="#areas">EXPLORAR ÁREAS <span aria-hidden="true">→</span></a>
+              <h1>Gestión administrativa</h1>
+              <p>Monte Carlo y Jacó Beach Onsite</p>
             </div>
           </div>
-          <div id="areas" class="module-choices" aria-label="Áreas de trabajo">
-            <a href="#resumen" class="module-choice">
-              <span class="module-symbol" aria-hidden="true">▦</span>
-              <span class="module-kicker">PERSONAL · JORNADAS</span>
-              <strong>Control de Feriados</strong>
-              <span>Colaboradores, calendario, estados y días laborados.</span>
-              <span class="module-open">Entrar a Feriados →</span>
-            </a>
-            <a href="#electricidad" class="module-choice">
-              <span class="module-symbol" aria-hidden="true">ϟ</span>
-              <span class="module-kicker">CONSUMO · COBROS</span>
-              <strong>Electricidad</strong>
-              <span>Lecturas, facturas, pagos e historial por unidad.</span>
-              <span class="module-open">Entrar a Electricidad →</span>
-            </a>
-            <a href="#deducciones" class="module-choice">
-              <span class="module-symbol" aria-hidden="true">₡</span>
-              <span class="module-kicker">PLANILLA · CÁLCULO</span>
-              <strong>Deducciones salariales</strong>
-              <span>Calculá el salario neto y consultá el desglose de deducciones.</span>
-              <span class="module-open">Entrar a la calculadora →</span>
-            </a>
+          <div id="areas" class="module-choices" aria-label="Accesos rápidos">
+            <button type="button" class="module-choice" id="homeRegister"><span class="module-symbol" aria-hidden="true">▦</span><strong>Registrar feriado</strong><span>Individual o en grupo</span></button>
+            <button type="button" class="module-choice" id="homeElectric"><span class="module-symbol" aria-hidden="true">ϟ</span><strong>Nuevo cobro</strong><span>Calcular electricidad</span></button>
+            <a href="#deducciones" class="module-choice"><span class="module-symbol" aria-hidden="true">₡</span><strong>Calcular salario</strong><span>Consultar el salario neto</span></a>
           </div>
           <div class="pwa-callout" id="installCallout" hidden><span aria-hidden="true">▣</span><p><strong>Monte Carlo en tu celular</strong><small>Entrá a Feriados, Electricidad y Deducciones desde un ícono.</small></p><button type="button" id="installAppButton">Instalar</button></div>
-          <div class="panel home-urgent" hidden>
+          <div class="panel home-urgent">
             <div class="home-urgent-head">
-              <div><span class="section-eyebrow">PARA REVISAR</span><h2>Asuntos por resolver</h2><p id="homeTaskPeriod">Del mes seleccionado</p></div>
+              <div><h2>Feriados por atender</h2><p id="homeTaskPeriod">Del mes seleccionado</p></div>
               <span id="homeTaskCount" class="count">0 asuntos</span>
             </div>
             <div class="task-list" id="homeTaskList"></div>
+            <a href="#pendientes" class="home-task-more">Pendientes de otros meses →</a>
             <a href="#resumen" id="homeTaskMore" class="home-task-more" hidden>Ver todos los asuntos →</a>
           </div>
-
-
+          <div class="panel home-urgent electric-home"><div class="home-urgent-head"><div><h2>Electricidad por atender</h2><p id="electricTaskPeriod">Consultando facturas…</p></div><span class="count" id="electricTaskCount">—</span></div><a href="#electricidad" class="home-task-more">Consultar facturas →</a></div>
         </section>
         <section id="electricidad" class="electricity-section">
           <div class="section-heading electricity-heading">
@@ -127,6 +90,7 @@
               <p class="section-intro">Calculadora de salario neto y desglose de deducciones.</p></div>
           </div>
           <p class="electricity-fallback"><a href="../CALCULADORA-DE-DEDUCCIONES-SALARIALES-COSTA-RICA/" target="_blank" rel="noopener">Abrir la calculadora en otra pestaña ↗</a></p>
+          <label class="field salary-person">Colaborador (opcional)<select id="salaryPerson"><option value="">Ingresar nombre manualmente</option></select></label>
           <iframe id="salaryFrame" title="Calculadora de deducciones salariales de Costa Rica"
             src="../CALCULADORA-DE-DEDUCCIONES-SALARIALES-COSTA-RICA/?embed=1&amp;v=20260929-5"
             loading="lazy" referrerpolicy="same-origin"></iframe>
@@ -158,6 +122,7 @@
               Jacó Beach Onsite
             </button>
           </div>
+          <label class="field team-search">Buscar colaborador<input type="search" id="teamSearch" placeholder="Nombre del colaborador" /></label>
           <div class="employee-status-tabs" role="group" aria-label="Estado de colaboradores"><button type="button" data-team-status="active" class="active" aria-pressed="true">Activos</button><button type="button" data-team-status="archived" aria-pressed="false">Archivados</button></div>
           <div class="panel employee-panel" id="employees"></div>
         </section>
@@ -165,6 +130,7 @@
           <a class="profile-back" href="#equipo">← Volver a colaboradores</a>
           <div class="section-heading"><div><span class="team-eyebrow">FICHA DEL COLABORADOR</span><h2 id="personTitle">Elegí un colaborador</h2><p id="personCompany" class="section-intro"></p></div>
             <label class="field compact">Año <select id="personYear" aria-label="Año de la ficha"><option value="">Todos los años</option></select></label></div>
+          <div id="personProfileActions" class="section-actions profile-actions"></div>
           <div class="panel person-general-note" id="personGeneralNote" hidden><h3>Notas del colaborador</h3><p id="personGeneralNoteText"></p><button type="button" class="link" id="editPersonNotes">Editar notas</button></div>
           <div class="profile-stats" id="personSummary"></div>
           <div class="profile-records" id="personRecords"></div>
@@ -173,11 +139,11 @@
         <section id="resumen">
           <div class="section-heading">
             <div>
-              <h2>Resumen del período</h2>
+              <h2>Resumen y pendientes</h2>
             </div>
             <div class="section-actions"><label class="field compact"
               >Mes <input id="month" type="month"
-            /></label><button class="primary" id="newEntry" type="button">+ Nuevo registro</button></div>
+            /></label><button class="primary" id="newEntry" type="button">+ Registrar</button></div>
           </div>
           <div class="period-lock" id="periodLock" role="status" aria-live="polite">
             <div><strong id="periodLockTitle">Período abierto</strong><p id="periodLockDetail">Podés cerrar este mes cuando termines la revisión.</p></div>
@@ -186,7 +152,7 @@
           <a class="sync-summary" id="syncSummary" href="#configuracion">Datos guardados solo en este dispositivo · Ver configuración</a>
           <div class="cards">
             <a class="card summary-card" href="#registro" data-summary-state="pendiente">
-              <span>Pendiente</span><strong id="pending">0</strong
+              <span>Por confirmar</span><strong id="pending">0</strong
               ><small>Ver registros del mes →</small>
             </a>
             <a class="card summary-card" href="#registro" data-summary-state="disfrutado">
@@ -202,38 +168,27 @@
               <span>Trabajado – Pagado</span><strong id="paid">0</strong
               ><small>Ver registros del mes →</small>
             </a>
-            <a class="card summary-card" href="#registro" data-summary-state="libre_pendiente"><span>Día libre pendiente</span><strong id="freePending">0</strong><small>Ver registros del mes →</small></a>
-            <a class="card summary-card" href="#registro" data-summary-state="libre_disfrutado"><span>Día libre disfrutado</span><strong id="freeEnjoyed">0</strong><small>Ver registros del mes →</small></a>
+            <a class="card summary-card" href="#registro" data-summary-state="libre_pendiente"><span>Trabajado – Día libre pendiente</span><strong id="freePending">0</strong><small>Ver registros del mes →</small></a>
+            <a class="card summary-card" href="#registro" data-summary-state="libre_disfrutado"><span>Trabajado – Día libre disfrutado</span><strong id="freeEnjoyed">0</strong><small>Ver registros del mes →</small></a>
           </div>
-          <div class="task-panel panel"><div class="task-header"><div><h3>Por resolver</h3><p id="taskIntro">Tareas del mes seleccionado</p></div><span id="taskCount" class="count"></span></div><div id="taskList" class="task-list"></div></div>
+          <div class="task-panel panel"><div class="task-header"><div><h3>Por resolver</h3><p id="taskIntro">Tareas del mes seleccionado</p></div><span id="taskCount" class="count"></span></div><div id="taskList" class="task-list"></div><a class="home-task-more" href="#pendientes">Consultar pendientes de todos los meses →</a></div>
         </section>
-        <nav class="home-cards" aria-label="Accesos principales">
-          <div class="home-links-heading"><span>ACCESOS RÁPIDOS</span><h2>Ir a una sección</h2></div>
-          <a href="#electricidad"><span class="home-icon">ϟ</span><strong>Electricidad</strong><small>Facturas y pagos.</small><span class="home-arrow">→</span></a>
-          <a href="#deducciones"><span class="home-icon">₡</span><strong>Deducciones</strong><small>Salario neto.</small><span class="home-arrow">→</span></a>
-          <a href="#calendario"><span class="home-icon">▦</span><strong>Calendario</strong><small>Fechas y registros.</small><span class="home-arrow">→</span></a>
-          <a href="#registro"><span class="home-icon">▤</span><strong>Control General</strong><small>Consultá y editá días.</small><span class="home-arrow">→</span></a>
-          <a href="#matriz"><span class="home-icon">▦</span><strong>Matriz Anual</strong><small>Estados por feriado.</small><span class="home-arrow">→</span></a>
-          <a href="#pendientes"><span class="home-icon">◷</span><strong>Pendientes</strong><small>Revisión y pagos.</small><span class="home-arrow">→</span></a>
-          <a href="#equipo"><span class="home-icon">♙</span><strong>Colaboradores</strong><small>Lista por empresa.</small><span class="home-arrow">→</span></a>
-          <a href="#feriados"><span class="home-icon">▧</span><strong>Feriados</strong><small>Fechas de cada año.</small><span class="home-arrow">→</span></a>
-          <a href="#reportes"><span class="home-icon">▥</span><strong>Reportes</strong><small>Descargas y consultas.</small><span class="home-arrow">→</span></a>
-        </nav>
         <section id="calendario">
-          <div class="section-heading"><div><h2>Calendario</h2><p class="section-intro">Feriados del mes seleccionado. Tocá una fecha para ver colaboradores y registros.</p></div><div class="calendar-controls"><button type="button" class="secondary" id="previousMonth" aria-label="Mes anterior">‹</button><strong id="calendarTitle"></strong><button type="button" class="secondary" id="nextMonth" aria-label="Mes siguiente">›</button></div></div>
+          <div class="section-heading"><div><h2>Calendario mensual</h2><p class="section-intro">Feriados del mes seleccionado. Tocá una fecha para ver colaboradores y registros.</p></div><div class="calendar-controls"><button type="button" class="secondary" id="previousMonth" aria-label="Mes anterior">‹</button><strong id="calendarTitle"></strong><button type="button" class="secondary" id="nextMonth" aria-label="Mes siguiente">›</button></div></div>
+          <div class="view-links"><a href="#feriados">Feriados del año</a><a href="#matriz">Matriz anual</a></div>
           <div class="panel calendar-panel"><div class="calendar-grid" id="calendarGrid"></div></div>
         </section>
         <section id="registro">
           <div class="section-heading">
             <div>
-              <h2>Días registrados</h2>
+              <h2>Registros</h2>
             </div>
-            <div class="section-actions"><span id="resultCount" class="count"></span><button class="secondary" id="printControl" type="button">Vista para imprimir</button><button class="secondary" id="bulkFromControl" type="button">Registrar varios</button><button class="primary" id="newEntryFromControl" type="button">+ Nuevo registro</button></div>
+            <div class="section-actions"><span id="resultCount" class="count"></span><button class="secondary" id="printControl" type="button">Vista para imprimir</button><button class="secondary" id="bulkFromControl" type="button" hidden>Registrar varios</button><button class="primary" id="newEntryFromControl" type="button">+ Registrar</button></div>
           </div>
           <div class="panel">
             <div class="filters">
               <label class="field">Mes
-                <input id="controlMonth" type="month" aria-label="Mes de Control General" /></label>
+                <input id="controlMonth" type="month" aria-label="Mes de registros" /></label>
               <label class="field search"
                 >Buscar colaborador
                 <input
@@ -264,7 +219,7 @@
                 <select id="trackingFilter">
                   <option value="">Todos</option>
                   <option value="pending_all">Todos los pendientes</option>
-                  <option value="pendiente">Pendiente</option>
+                  <option value="pendiente">Por confirmar</option>
                   <option value="disfrutado">Disfrutado</option>
                   <option value="pago_pendiente">
                     Trabajado – Pago pendiente
@@ -277,8 +232,8 @@
                 </select></label
               >
             </div>
-            <div class="saved-filters"><div class="quick-filters" aria-label="Filtros rápidos"><button type="button" class="secondary" data-quick-filter="payment">Pagos pendientes</button><button type="button" class="secondary" data-quick-filter="free">Días libres pendientes</button><button type="button" class="secondary" data-quick-filter="monte">Pendientes Monte Carlo</button><button type="button" class="link" id="clearFilters">Limpiar filtros</button></div><div class="preset-controls"><label class="field">Nombre de la vista<input id="presetName" maxlength="40" placeholder="Ej.: pagos de septiembre" /></label><button type="button" class="secondary" id="savePreset">Guardar filtro</button><label class="field">Filtros guardados<select id="savedPreset"><option value="">Seleccioná uno</option></select></label><button type="button" class="secondary" id="applyPreset">Aplicar</button><button type="button" class="link danger" id="deletePreset">Eliminar</button></div><p id="presetStatus" role="status" aria-live="polite"></p></div>
-            <div class="record-selection-bar"><span id="selectedRecordCount" role="status">0 registros seleccionados</span><button type="button" class="secondary" id="clearRecordSelection">Quitar selección</button><button type="button" class="primary" id="openRecordUpdate" disabled>Actualizar seleccionados</button></div>
+            <div class="saved-filters"><div class="quick-filters" aria-label="Filtros rápidos"><button type="button" class="secondary" data-quick-filter="payment">Pagos pendientes</button><button type="button" class="secondary" data-quick-filter="free">Días libres pendientes</button><button type="button" class="secondary" data-quick-filter="monte">Pendientes Monte Carlo</button><button type="button" class="link" id="clearFilters">Limpiar filtros</button></div><details class="advanced-filters"><summary>Filtros guardados y vistas personalizadas</summary><div class="preset-controls"><label class="field">Nombre de la vista<input id="presetName" maxlength="40" placeholder="Ej.: pagos de septiembre" /></label><button type="button" class="secondary" id="savePreset">Guardar filtro</button><label class="field">Filtros guardados<select id="savedPreset"><option value="">Seleccioná uno</option></select></label><button type="button" class="secondary" id="applyPreset">Aplicar</button><button type="button" class="link danger" id="deletePreset">Eliminar</button></div><p id="presetStatus" role="status" aria-live="polite"></p></details></div>
+            <div class="record-selection-bar" hidden><span id="selectedRecordCount" role="status">0 registros seleccionados</span><button type="button" class="secondary" id="clearRecordSelection">Quitar selección</button><button type="button" class="primary" id="openRecordUpdate" disabled>Actualizar seleccionados</button></div>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -303,11 +258,12 @@
           </div>
         </section>
         <section id="matriz">
-          <div class="section-heading"><div><h2>Matriz Anual</h2><p class="section-intro">Estados de cada colaborador por feriado.</p></div><div class="section-actions matrix-filters"><label class="field compact">Año <select id="matrixYear" class="year-select" aria-label="Año de la matriz anual"></select></label><label class="field">Empresa <select id="matrixCompany" aria-label="Empresa de Matriz Anual"><option value="">Todas</option><option value="Condominio Monte Carlo">Monte Carlo</option><option value="Jacó Beach Onsite Management Services Ltda.">Jacó Beach Onsite</option></select></label></div></div>
+          <div class="section-heading"><div><h2>Matriz anual</h2><p class="section-intro">Estados de cada colaborador por feriado.</p></div><div class="section-actions matrix-filters"><label class="field compact">Año <select id="matrixYear" class="year-select" aria-label="Año de la matriz anual"></select></label><label class="field">Empresa <select id="matrixCompany" aria-label="Empresa de Matriz Anual"><option value="">Todas</option><option value="Condominio Monte Carlo">Monte Carlo</option><option value="Jacó Beach Onsite Management Services Ltda.">Jacó Beach Onsite</option></select></label></div></div>
           <div class="panel"><div class="table-wrap matrix-wrap"><table class="matrix-table"><thead id="matrixHead"></thead><tbody id="matrixBody"></tbody></table></div><p class="empty" id="matrixEmpty" hidden>No hay feriados ni registros para este año.</p></div>
         </section>
         <section id="pendientes">
           <div class="section-heading"><div><h2>Pendientes</h2><p class="section-intro">Registros, pagos y días libres pendientes de cualquier mes.</p></div><span class="count" id="pendingCount"></span></div>
+          <div class="view-links"><a href="#resumen">Ver pendientes del mes y feriados sin registrar</a></div>
           <div class="panel pending-list" id="pendingList"></div>
         </section>
         <section id="feriados">
@@ -326,6 +282,7 @@
         </section>
         <section id="reportes">
           <div class="section-heading"><div><h2>Reportes</h2><p class="section-intro">Consultá y descargá los registros por período y empresa.</p></div></div>
+          <div class="view-links"><a href="#matriz">Consultar matriz anual</a></div>
           <div class="report-tabs" role="tablist" aria-label="Tipo de reporte">
             <button type="button" role="tab" aria-selected="true" data-report-kind="mensual">Reporte mensual</button>
             <button type="button" role="tab" aria-selected="false" data-report-kind="anual">Reporte anual</button>
@@ -352,7 +309,7 @@
             <p class="empty" id="reportEmpty" hidden>No hay registros para este reporte.</p>
             <p class="report-footnote" id="reportFootnote"></p>
           </div>
-          <div class="panel utility-panel report-utilities"><div><strong>Registros de Control General</strong><p>Descargá en CSV la tabla con los filtros que seleccionaste en Control General.</p><button type="button" class="secondary" id="exportCsv">Descargar CSV</button></div><div><strong>Respaldo completo</strong><p>Guardá colaboradores, feriados y registros en formato JSON.</p><button type="button" class="secondary" id="backup">Descargar respaldo</button></div></div>
+          <div class="panel utility-panel report-utilities"><div><strong>Registros filtrados</strong><p>Descargá en CSV la tabla con los filtros que seleccionaste en Registros.</p><button type="button" class="secondary" id="exportCsv">Descargar CSV</button></div><button type="button" id="backup" hidden>Descargar respaldo</button></div>
         </section>
         <section id="historial" class="history-section">
           <div class="section-heading">
@@ -368,7 +325,7 @@
           <div class="history-list" id="historyList"></div>
         </section>
         <section id="configuracion">
-          <div class="section-heading"><div><h2>Configuración y diseño</h2><p class="section-intro">Guardado y preferencias de la página.</p></div></div>
+          <div class="section-heading"><div><h2>Configuración</h2><p class="section-intro">Guardado y preferencias de la página.</p></div></div>
           <div class="panel settings-panel">
             <div class="settings-group" id="cloudPanel">
               <h3>Datos en línea</h3>
@@ -406,8 +363,8 @@
                   <select id="themeChoice"><option value="crema">Crema y verde oliva</option><option value="claro">Blanco y gris</option><option value="azul">Marfil y azul marino</option><option value="arena">Arena y dorado</option></select>
                 </label>
               </div>
-              <div class="font-controls" aria-label="Tamaño de letra por sección">
-                <h4>Tamaño de letra</h4>
+              <details class="advanced-appearance"><summary>Ajustes avanzados de tipografía</summary><div class="font-controls" aria-label="Tamaño de letra por sección">
+                <h4>Tamaño de letra por sección</h4>
                 <p>Ajustá cada parte de la página por separado.</p>
                 <div class="font-stepper" data-font-stepper="title">
                   <div><strong>Títulos</strong><small>Encabezados principales</small></div>
@@ -434,6 +391,7 @@
                   </div>
                 </div>
               </div>
+              </details>
               <div class="settings-preview"><span>VISTA PREVIA</span><strong>Resumen del período</strong><p>Así se verá el contenido al cambiar la tipografía, el tamaño y los colores.</p></div>
               <button type="button" class="secondary" id="resetAppearance">Restablecer diseño original</button>
               <p class="settings-status" id="settingsStatus" role="status" aria-live="polite"></p>
@@ -446,13 +404,14 @@
               <input type="file" id="importBackupFile" accept="application/json,.json" hidden />
               <p class="settings-status" id="importStatus" role="status" aria-live="polite"></p>
               <div class="local-backups"><h4>Copias locales recientes</h4><p>La página guarda hasta cuatro versiones anteriores en este navegador. Podés descargarlas como JSON e importarlas si necesitás recuperar registros.</p><p id="backupCount" role="status"></p><ul id="backupList"></ul><small>Estas copias no reemplazan el respaldo descargado ni se sincronizan entre dispositivos.</small></div>
-              <p>El mes seleccionado en Dashboard o Control General también controla Calendario. Pendientes muestra todos los meses.</p>
+              <p>Resumen, Registros y Calendario comparten el mes seleccionado. Pendientes de todos los meses permite consultar otros períodos.</p>
               <a class="button-link" href="#inicio">Volver al inicio</a>
             </div>
           </div>
         </section>
       </main>
     </div>
+    <dialog id="registerChoice" aria-labelledby="registerChoiceTitle"><div class="dialog-head"><h2 id="registerChoiceTitle">Registrar día</h2><button type="button" class="close" id="closeRegisterChoice" aria-label="Cerrar">×</button></div><div class="register-choice"><button type="button" class="secondary" id="registerSingle"><strong>Un colaborador</strong><small>Registrar o consultar una fecha</small></button><button type="button" class="secondary" id="registerBulk"><strong>Varios colaboradores</strong><small>Completar un feriado en grupo</small></button></div></dialog>
     <dialog id="recordUpdateDialog" aria-labelledby="recordUpdateTitle">
       <form id="recordUpdateForm">
         <div class="dialog-head"><div><span class="dialog-eyebrow">ACTUALIZACIÓN EN GRUPO</span><h2 id="recordUpdateTitle">Actualizar registros seleccionados</h2></div><button type="button" class="close" id="closeRecordUpdate" aria-label="Cerrar actualización">×</button></div>
@@ -619,11 +578,11 @@
               <option value="ordinario">Ordinario</option>
               <option value="feriado">Feriado</option>
             </select></label
-          ><label class="field"
+          ><label class="field" hidden
             >Estado
-            <select name="trackingState" required>
+            <select name="trackingState">
               <option value="" disabled>Seleccioná un estado</option>
-              <option value="pendiente">Pendiente</option>
+              <option value="pendiente">Por confirmar</option>
               <option value="disfrutado">Disfrutado</option>
               <option value="pago_pendiente">Trabajado – Pago pendiente</option>
               <option value="pagado">Trabajado – Pagado</option>
@@ -633,6 +592,14 @@
               <option value="no_aplica">No aplica</option>
             </select></label
           >
+          <label class="field">Situación del día
+            <select id="entrySituation" required>
+              <option value="">Seleccioná una opción</option><option value="trabajo">Trabajó</option><option value="disfrutado">Día disfrutado</option><option value="no_laboro">No laboró</option><option value="pendiente">Por confirmar</option><option value="no_aplica">No aplica</option>
+            </select>
+          </label>
+          <label class="field full" id="entryResolutionWrap" hidden>Estado del pago o compensación
+            <select id="entryResolution"><option value="">Seleccioná una opción</option><option value="pago_pendiente">Pago pendiente</option><option value="pagado">Pagado</option><option value="libre_pendiente">Día libre pendiente</option><option value="libre_disfrutado">Día libre disfrutado</option></select>
+          </label>
           <label class="field entry-extra" id="paidAtWrap" hidden>Fecha de pago (opcional)
             <input type="date" name="paidAt" />
           </label>
@@ -668,8 +635,9 @@
     <script src="firebase-config.js?v=20260927-3"></script>
     <script src="cloud.js?v=20261203-1"></script>
     <script src="xlsx.js?v=20260928-12"></script>
-    <script src="app.js?v=20261203-2"></script>
-    <script src="unified.js?v=20260929-5"></script>
+    <script src="app.js?v=20261231-1"></script>
+    <script src="unified.js?v=20261231-1"></script>
   </body>
 </html>
+
 
