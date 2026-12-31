@@ -841,8 +841,10 @@ function renderTasks(month) {
   const total = rows.length;
   const countText = total + (total === 1 ? " asunto" : " asuntos");
   $("#taskCount").textContent = countText;
-  $("#homeTaskCount").textContent = countText;
-  $("#homeTaskPeriod").textContent = monthLabel(month) + " · pagos, días libres y feriados sin completar";
+  $("#homeTaskCount").textContent = String(total);
+  $("#homeActivePeople").textContent = String(state.employees.filter(person=>!isArchived(person)&&personEmployedOn(person,today)).length);
+  $("#homeMonth").value=month;
+  $("#homeTaskPeriod").textContent = "Pagos, días libres y feriados sin completar";
   $("#taskIntro").textContent = `${pending.length} registro${pending.length === 1 ? "" : "s"} pendiente${pending.length === 1 ? "" : "s"} · ${due.length} feriado${due.length === 1 ? "" : "s"} con personas sin registrar`;
   $("#taskList").innerHTML = total ? rows.join("") : '<p class="task-empty">No hay asuntos por resolver en este mes.</p>';
   $("#homeTaskList").innerHTML = total ? rows.slice(0, 3).join("") : '<p class="task-empty">Todo está al día para este mes.</p>';
@@ -936,9 +938,26 @@ function renderHolidays() {
     </article>`;
   }).join("") : '<p class="empty holiday-empty">No hay feriados registrados para este año. Agregá el primero con el botón de arriba.</p>';
 }
+function calendarPreviewEntries(month){
+  const companySelect=$("#calendarCompany"), personSelect=$("#calendarPerson"), trackingSelect=$("#calendarTracking");
+  const company=companySelect.value;
+  const companyOptions='<option value="">Todas las empresas</option>'+companies.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+  if(companySelect.dataset.options!==companyOptions){companySelect.innerHTML=companyOptions;companySelect.dataset.options=companyOptions;companySelect.value=company;}
+  const previousPerson=personSelect.value;
+  const people=state.employees.filter(person=>!companySelect.value||person.company===companySelect.value).sort((a,b)=>a.name.localeCompare(b.name,"es"));
+  const personOptions='<option value="">Todos los colaboradores</option>'+people.map(person=>`<option value="${escapeHtml(person.id)}">${escapeHtml(person.name)}${isArchived(person)?" (archivado)":""}</option>`).join("");
+  if(personSelect.dataset.options!==personOptions){personSelect.innerHTML=personOptions;personSelect.dataset.options=personOptions;if(people.some(p=>p.id===previousPerson))personSelect.value=previousPerson;}
+  if(!trackingSelect.dataset.ready){trackingSelect.innerHTML='<option value="">Todos los estados</option>'+Object.entries(TRACKING).map(([key,name])=>`<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`).join("");trackingSelect.dataset.ready="1";}
+  const entries=state.entries.filter(entry=>entry.date.startsWith(month)&&(!companySelect.value||employee(entry)?.company===companySelect.value)&&(!personSelect.value||entry.employeeId===personSelect.value)&&(!trackingSelect.value||(entry.trackingState||"no_aplica")===trackingSelect.value));
+  const active=Boolean(companySelect.value||personSelect.value||trackingSelect.value);
+  $("#calendarClear").disabled=!active;
+  $("#calendarFilterCount").textContent=active?`${entries.length} registro${entries.length===1?"":"s"} visible${entries.length===1?"":"s"} · Al abrir una fecha se muestran todos los colaboradores.`:`${entries.length} registro${entries.length===1?"":"s"} del mes · Los filtros cambian la vista previa del calendario.`;
+  return entries;
+}
 function renderCalendar() {
   const month = $("#month").value;
   if (!/^\d{4}-\d{2}$/.test(month)) return;
+  const preview=calendarPreviewEntries(month);
   const [year, number] = month.split("-").map(Number);
   const calendarYears = [...new Set([
     ...Array.from({length:81}, (_,i)=>2020+i),
@@ -963,7 +982,7 @@ function renderCalendar() {
   for (let day = 1; day <= length; day++) {
     const date = `${month}-${String(day).padStart(2, "0")}`;
     const holiday = state.holidays.find((x) => x.date === date)?.name;
-    const entries = state.entries.filter((x) => x.date === date);
+    const entries = preview.filter((x) => x.date === date);
     const visibleEntries = entries.slice(0, 3);
     const entryList = visibleEntries.length
       ? `<div class="day-entries">${visibleEntries.map((entry) => {
@@ -1742,6 +1761,9 @@ function selectCalendarPeriod(period) {
   $("#month").value=period;
   $("#month").dispatchEvent(new Event("change",{bubbles:true}));
 }
+$("#homeMonth").addEventListener("change",()=>{const period=$("#homeMonth").value;if(period)selectCalendarPeriod(period);else $("#homeMonth").value=$("#month").value;});
+for(const selector of ["#calendarCompany","#calendarPerson","#calendarTracking"]) $(selector).addEventListener("change",renderCalendar);
+$("#calendarClear").onclick=()=>{for(const selector of ["#calendarCompany","#calendarPerson","#calendarTracking"]) $(selector).value="";renderCalendar();};
 for(const selector of ["#calendarMonth","#calendarYear"]){
   $(selector).addEventListener("change",()=>selectCalendarPeriod($("#calendarYear").value+"-"+$("#calendarMonth").value));
 }
