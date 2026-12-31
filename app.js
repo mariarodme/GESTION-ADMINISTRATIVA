@@ -1815,7 +1815,7 @@ const fontRanges = {
   subtitle: {min: 16, max: 42, step: 2},
   body: {min: 12, max: 26, step: 1},
 };
-const defaultAppearance = {font: "profesional", size: "normal", theme: "crema", ...sizePresets.normal};
+const defaultAppearance = {font: "profesional", size: "normal", theme: "marino", ...sizePresets.normal};
 function fontSize(value, range, fallback) {
   const n = Number(value);
   return Number.isFinite(n) && n >= range.min && n <= range.max
@@ -1824,7 +1824,7 @@ function fontSize(value, range, fallback) {
 function applyAppearance(preferences) {
   const font = ["profesional", "clasica", "moderna", "editorial", "ejecutiva"].includes(preferences?.font) ? preferences.font : "profesional";
   const size = Object.hasOwn(sizePresets, preferences?.size) ? preferences.size : "normal";
-  const theme = ["crema", "claro", "azul", "arena"].includes(preferences?.theme) ? preferences.theme : "crema";
+  const theme = ["marino", "crema", "claro", "azul", "arena"].includes(preferences?.theme) ? preferences.theme : "marino";
   document.body.dataset.font = $("#fontChoice").value = font;
   document.body.dataset.textSize = $("#textSize").value = size;
   document.body.dataset.theme = $("#themeChoice").value = theme;
@@ -1838,6 +1838,7 @@ function applyAppearance(preferences) {
 function saveAppearance() {
   const preferences = {
     fontRelease: 1,
+    themeRelease: 1,
     font: $("#fontChoice").value,
     size: $("#textSize").value,
     theme: $("#themeChoice").value,
@@ -2025,7 +2026,11 @@ try {
       (!savedAppearance.titlePx || savedAppearance.titlePx===42) &&
       (!savedAppearance.subtitlePx || savedAppearance.subtitlePx===24) &&
       (!savedAppearance.bodyPx || savedAppearance.bodyPx===16);
-    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"profesional",fontRelease:1};
+    const updatedAppearance={...savedAppearance,...(previousNormal?sizePresets.normal:{}),font:"profesional",fontRelease:1,theme:"marino",themeRelease:1};
+    applyAppearance(updatedAppearance);
+    try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
+  }else if(savedAppearance && !savedAppearance.themeRelease){
+    const updatedAppearance={...savedAppearance,theme:"marino",themeRelease:1};
     applyAppearance(updatedAppearance);
     try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(updatedAppearance));}catch{}
   }else applyAppearance(savedAppearance || defaultAppearance);
